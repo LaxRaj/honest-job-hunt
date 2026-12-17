@@ -255,6 +255,7 @@ resumectl startups find      # funding news, YC, Hacker News, X, SEC Form D → 
 resumectl startups enrich    # site, what they build, tech, open roles, founders, emails, fit
 resumectl startups draft     # personal emails → your Gmail drafts (daily cap; nothing is sent)
 resumectl startups run       # all three
+resumectl startups sync      # read Gmail: mark bounced addresses and the drafts you sent
 resumectl startups list | show NAME | skip NAME | dnc NAME
 ```
 
@@ -281,6 +282,9 @@ Every specific in an email has a source. A slot without one is dropped.
 **People and emails:**
 - From the YC page, SEC filing, news article or company site first. Public LinkedIn search results are used only when those name no one.
 - Emails come from the company site, the Icypeas finder via Composio (free at the moment) or the company's email pattern. As a last resort they are guessed and labelled as guesses.
+- **Only confirmed addresses get a draft:** printed on the company's own site, or verified by Icypeas. In the first live run, 5 of 7 guessed addresses bounced and none of the 8 verified ones did; bounces hurt your Gmail's sender reputation. `startups.allow_unverified_emails: true` turns guesses back on.
+- **Only people who work there:** a draft goes to a founder, CTO, engineering lead or recruiter, and never to someone whose title names another employer ("CEO - Skyroot Aerospace" for a different company). People who weren't named by a trusted source (YC page, Form D, the article) also pass a ScaleDown check that the title is about this company, not a testimonial, advisor or same-name person.
+- **Bounces and duplicates:** every `draft` run first reads Gmail (`startups sync`). Bounced addresses are flagged and never used again, sent drafts are marked `sent`, and no draft is created when Gmail already has a draft or sent mail to that address.
 
 **Setup:**
 - `SCALEDOWN_API_KEY` (and optionally `SEC_CONTACT_EMAIL`) in your shell profile.

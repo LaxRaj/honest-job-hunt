@@ -51,3 +51,14 @@ Round (pre-seed / seed / Series A / later) comes from the words in the headline 
 - **`/v1/batches`:** a 2-item batch took about 45 s, and the output endpoint timed out at 120 s. It is off by default (`startups.use_batches`), with a realtime fallback.
 - **The `toolcall` enrichment router:** not built. The fixed order (free sources first, paid only when allowed) covers the same steps.
 - **SEC Form D:** the parser and filters are covered by tests on a recorded filing. It runs live once you set `SEC_CONTACT_EMAIL`.
+
+## First live send (2026-12-17): bounces and fixes
+- 15 emails sent; **5 bounced**: 4 "address not found", 1 blocked. **All 5 were guessed addresses**; none of the 8 Icypeas-verified addresses bounced (2 other guesses were delivered).
+- 3 delivered or bounced contacts weren't really at the company: a testimonial (real estate agent), the CEO of another company, and a consultant. They came from the company site's people lines and public search.
+- 2 people received the email twice: duplicate Gmail drafts left over from testing.
+- **Fixes shipped:**
+  - drafts only go to confirmed addresses;
+  - contacts must have a known role, with no other employer in their title (local rule), and untrusted sources must pass a ScaleDown `classify` "works here / elsewhere" check;
+  - `startups sync` reads Gmail bounces and sent mail;
+  - a draft is skipped when Gmail already has one for that address;
+  - one draft per address, ever.

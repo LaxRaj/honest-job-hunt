@@ -158,7 +158,7 @@ def test_compose_uses_only_sourced_facts(fakes, profile):
     fakes(lambda path, body: (200, {"top_label": profile.brags[0].id, "scores": {profile.brags[0].id: 0.9}}))
     s = {"name": "Acme Labs", "round": "seed", "amount_usd": 4_500_000, "investors": ["Acme Ventures"], "building": "Acme builds robots for warehouses.",
          "hiring_roles": [], "tech": ["Python"], "sources": [{"kind": "news"}]}
-    e = compose(s, {"name": "Jane Doe", "emails": [{"address": "jane@acme.ai", "how": "icypeas (ultra_sure)"}]}, profile)
+    e = compose(s, {"name": "Jane Doe", "emails": [{"address": "jane@acme.ai", "how": "icypeas (ultra_sure)", "verified": True}]}, profile)
     assert "Congrats on Acme Labs' $4.5M seed round, led by Acme Ventures." in e.body
     assert "From what I read: Acme builds robots for warehouses." in e.body and e.to == "jane@acme.ai"
     b = profile.brags[0]
@@ -174,21 +174,25 @@ def test_draft_one_per_company_and_daily_cap(fakes, tmp_path, profile):
 
     def comp(slug, data, acct):
         calls.append((slug, data, acct))
+        if slug == "GMAIL_FETCH_EMAILS":
+            return {"successful": True, "data": {"messages": []}}
         return {"successful": True, "data": {"id": f"r{len(calls)}"}}
 
     fakes(lambda path, body: (200, {"top_label": "x", "scores": {}}), comp)
     prefs = Preferences().startups.model_copy(update={"gmail_account": "gmail_me", "daily_drafts": 1})
+    ok = {"how": "icypeas (ultra_sure)", "verified": True}
     with JobStore(tmp_path / "j.db") as st:
         for n in ("Alpha Co", "Beta Co"):
             sid = db.upsert(st, {"name": n, "round": "seed", "sources": [{"kind": "news"}]})
             db.update(st, sid, status="enriched")
-            db.add_person(st, sid, f"Ann {n.split()[0]}", "CTO", "cto", emails=[{"address": f"ann@{n[:4].lower()}.com", "how": "guess"}])
-            db.add_person(st, sid, f"Bob {n.split()[0]}", "CEO", "founder", emails=[{"address": f"bob@{n[:4].lower()}.com", "how": "guess"}])
+            db.add_person(st, sid, f"Ann {n.split()[0]}", "CTO", "cto", emails=[{"address": f"ann@{n[:4].lower()}.com", **ok}])
+            db.add_person(st, sid, f"Bob {n.split()[0]}", "CEO", "founder", emails=[{"address": f"bob@{n[:4].lower()}.com", **ok}])
         rep = draft(st, prefs, profile)
         rows = db.outreach_rows(st)
+    made = [c for c in calls if c[0] == "GMAIL_CREATE_EMAIL_DRAFT"]
     assert rep.drafted == 1 and rep.in_gmail == 1                     # daily cap 1
-    assert rows[0]["name"].startswith("Ann") and rows[0]["gmail_draft_id"] == "r1"   # CTO first, one per company
-    assert calls[0][0] == "GMAIL_CREATE_EMAIL_DRAFT" and calls[0][2] == "gmail_me" and calls[0][1]["recipient_email"].startswith("ann@")
+    assert rows[0]["name"].startswith("Ann") and rows[0]["gmail_draft_id"] == f"r{len(calls)}"   # CTO first, one per company
+    assert len(made) == 1 and made[0][2] == "gmail_me" and made[0][1]["recipient_email"].startswith("ann@")
     assert not any(c[0].endswith("SEND_EMAIL") or c[0].endswith("SEND_DRAFT") for c in calls)   # never sends
 
 
@@ -203,3 +207,72 @@ def test_paid_composio_tools_need_opt_in_and_budget(fakes):
     composio.set_budget(True, 1.0)
     assert composio.execute("LIMADATA_SEARCH_COMPANY_EMPLOYEES", {"company_domains": ["acme.ai"]})["successful"]
     assert composio.execute("GMAIL_CREATE_EMAIL_DRAFT", {})["successful"]   # free tools need no budget
+
+
+def test_only_confirmed_emails_and_known_roles_get_drafts(fakes, tmp_path, profile):
+    from resumectl.startups.email import best_email, contactable, draft
+
+    assert best_email({"emails": [{"address": "a@x.com", "how": "guess"}]}) is None
+    assert best_email({"emails": [{"address": "a@x.com", "how": "guess"}]}, allow_unverified=True) == "a@x.com"
+    assert best_email({"emails": [{"address": "a@x.com", "how": "icypeas (ultra_sure)", "verified": True, "bounced": True}]}, True) is None
+    assert best_email({"emails": [{"address": "a@x.com", "how": "found on site"}]}) == "a@x.com"
+    s = {"name": "SpaceRelays"}
+    assert not contactable({"kind": "founder", "title": "CEO - Skyroot Aerospace"}, s)
+    assert not contactable({"kind": "other", "title": ""}, s)
+    assert contactable({"kind": "cto", "title": "Founder/CTO"}, s)
+
+    fakes(lambda path, body: (200, {"top_label": "x", "scores": {}}),
+          lambda slug, data, acct: {"successful": True, "data": {"messages": []} if slug == "GMAIL_FETCH_EMAILS" else {"id": "d1"}})
+    prefs = Preferences().startups.model_copy(update={"gmail_account": "me"})
+    with JobStore(tmp_path / "j.db") as st:
+        sid = db.upsert(st, {"name": "Guessy", "round": "seed", "sources": [{"kind": "news"}]})
+        db.update(st, sid, status="enriched")
+        db.add_person(st, sid, "Gus Guess", "CEO", "founder", emails=[{"address": "gus@guessy.ai", "how": "guess"}])
+        rep = draft(st, prefs, profile)
+    assert rep.drafted == 0 and rep.no_email == 1
+
+
+def test_works_elsewhere_rule():
+    from resumectl.startups.pipeline import works_elsewhere as w
+
+    assert w("real estate agent, Coldwell Banker", "Topmoon") and w("Founding Engineer at Stripe", "Hoid")
+    assert not w("CEO, Folio Photonics", "Folio Photonics") and not w("Co-founder @ Hoid", "Hoid") and not w("Head of Software", "FreeFly")
+
+
+def test_gmail_sync_marks_bounces_and_sent_and_blocks_duplicates(fakes, tmp_path, profile):
+    from resumectl.startups.email import draft
+    from resumectl.startups.gmail_sync import sync
+
+    created = []
+
+    def comp(slug, data, acct):
+        if slug == "GMAIL_FETCH_EMAILS":
+            q = data["query"]
+            if "mailer-daemon" in q:
+                return {"successful": True, "data": {"messages": [{"preview": {"body": "Address not found Your message wasn&#39;t "
+                        "delivered to ann@alpha.ai because the address couldn&#39;t be found"}}]}}
+            if q.startswith("in:sent"):
+                return {"successful": True, "data": {"messages": [{"to": "bob@beta.ai", "messageTimestamp": "2026-12-17T06:00:00Z"}]}}
+            if "carl@gamma.ai" in q:     # a draft to Carl is already sitting in Gmail
+                return {"successful": True, "data": {"messages": [{"id": "x"}]}}
+            return {"successful": True, "data": {"messages": []}}
+        created.append(data["recipient_email"])
+        return {"successful": True, "data": {"id": "new"}}
+
+    fakes(lambda path, body: (200, {"top_label": "x", "scores": {}}), comp)
+    ok = {"how": "icypeas (ultra_sure)", "verified": True}
+    prefs = Preferences().startups.model_copy(update={"gmail_account": "me"})
+    with JobStore(tmp_path / "j.db") as st:
+        ids = {}
+        for n, person in (("Alpha", "Ann Alpha"), ("Beta", "Bob Beta"), ("Gamma", "Carl Gamma")):
+            sid = db.upsert(st, {"name": n, "round": "seed", "sources": [{"kind": "news"}]})
+            db.update(st, sid, status="enriched")
+            ids[n] = db.add_person(st, sid, person, "CEO", "founder", emails=[{"address": f"{person.split()[0].lower()}@{n.lower()}.ai", **ok}])
+        for n in ("Alpha", "Beta"):
+            db.save_draft(st, ids[n], "s", "b", f"{'ann' if n == 'Alpha' else 'bob'}@{n.lower()}.ai", "g")
+        rep = sync(st, "me")
+        status = {o["to_email"]: o["status"] for o in db.outreach_rows(st)}
+        assert rep.bounced == ["ann@alpha.ai"] and status == {"ann@alpha.ai": "bounced", "bob@beta.ai": "sent"}
+        assert "ann@alpha.ai" in db.bounced_addresses(st)
+        r = draft(st, prefs, profile)
+    assert created == [] and r.skipped_existing == 1     # Carl already had a draft in Gmail: no duplicate

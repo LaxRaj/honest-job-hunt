@@ -143,6 +143,8 @@ class StartupPrefs(_Base):
     router: bool = Field(False, description="Let ScaleDown's toolcall model choose the enrichment steps")
     use_batches: bool = Field(False, description="Use ScaleDown /v1/batches for triage (slow; falls back to realtime)")
     do_not_contact: list[str] = Field(default_factory=list, description="Company names / domains never to email")
+    allow_unverified_emails: bool = Field(False, description="Also draft to guessed / pattern emails (they bounce often; "
+                                                             "bounces hurt your Gmail's sender reputation)")
 
 
 class Preferences(_Base):

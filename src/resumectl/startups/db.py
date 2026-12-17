@@ -220,10 +220,44 @@ def outreach_rows(store: JobStore, startup_id: Optional[int] = None) -> list[dic
 
 
 def set_outreach_status(store: JobStore, oid: int, status: str) -> bool:
-    if status not in ("drafted", "sent", "replied", "skipped", "followed_up"):
+    if status not in ("drafted", "sent", "replied", "skipped", "followed_up", "bounced"):
         return False
     extra = ", sent_at=?" if status == "sent" else ", followed_up_at=?" if status == "followed_up" else ""
     args = [status] + ([now_iso()] if extra else []) + [oid]
     with store.db:
         n = store.db.execute(f"UPDATE startup_outreach SET status=?{extra} WHERE id=?", args).rowcount
     return n > 0
+
+
+def used_addresses(store: JobStore) -> set[str]:
+    """Every address a draft was ever made for: one email per address, ever."""
+    return {r[0].lower() for r in store.db.execute("SELECT to_email FROM startup_outreach WHERE to_email IS NOT NULL")}
+
+
+def bounced_addresses(store: JobStore) -> set[str]:
+    out = set()
+    for r in store.db.execute("SELECT emails FROM startup_people"):
+        out |= {e["address"].lower() for e in json.loads(r[0] or "[]") if e.get("bounced")}
+    return out
+
+
+def mark_bounced(store: JobStore, address: str) -> int:
+    """Flag the address on every person who has it and the outreach rows sent to it. Returns rows changed."""
+    address = address.lower()
+    n = 0
+    for r in store.db.execute("SELECT id, emails FROM startup_people WHERE emails LIKE ?", (f"%{address}%",)).fetchall():
+        ems = json.loads(r[1] or "[]")
+        for e in ems:
+            if e["address"].lower() == address:
+                e.update(bounced=True, verified=False)
+        set_person(store, r[0], emails=ems)
+    with store.db:
+        n += store.db.execute("UPDATE startup_outreach SET status='bounced' WHERE lower(to_email)=? AND status!='bounced'",
+                              (address,)).rowcount
+    return n
+
+
+def mark_sent(store: JobStore, address: str, when: Optional[str] = None) -> int:
+    with store.db:
+        return store.db.execute("UPDATE startup_outreach SET status='sent', sent_at=COALESCE(sent_at, ?) "
+                                "WHERE lower(to_email)=? AND status='drafted'", (when or now_iso(), address.lower())).rowcount

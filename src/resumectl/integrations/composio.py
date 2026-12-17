@@ -54,9 +54,17 @@ def _cli(slug: str, data: dict, account: Optional[str]) -> dict:
     except (OSError, subprocess.TimeoutExpired) as e:
         raise ComposioError(f"{slug}: {e}") from e
     try:
-        return json.loads(p.stdout)
+        out = json.loads(p.stdout)
     except ValueError as e:
         raise ComposioError(f"{slug}: {(p.stderr or p.stdout)[:300]}") from e
+    if out.get("storedInFile") and out.get("outputFilePath"):   # large results are written to a file by the CLI
+        try:
+            with open(out["outputFilePath"], encoding="utf-8") as fh:
+                full = json.load(fh)
+            out = full if "successful" in full else {**out, "data": full.get("data", full)}
+        except (OSError, ValueError) as e:
+            raise ComposioError(f"{slug}: could not read {out['outputFilePath']}: {e}") from e
+    return out
 
 
 def connections() -> dict[str, list[dict]]:

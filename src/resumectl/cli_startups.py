@@ -88,9 +88,28 @@ def draft(limit: int = typer.Option(15, help="Max drafts this run (also capped p
     profile = _load_profile(settings)
     with guarded(), open_store(settings) as st:
         rep = run_draft(st, prefs.startups, profile, limit=limit, log=_say)
-    console.print(f"[green]✓[/] {rep.drafted} draft(s), {rep.in_gmail} in Gmail; {rep.no_email} companies without an email yet.")
+    console.print(f"[green]✓[/] {rep.drafted} draft(s), {rep.in_gmail} in Gmail; {rep.no_email} companies without a "
+                  f"confirmed email or a known-role contact." + (f" {rep.skipped_existing} skipped (already in Gmail)."
+                                                                 if rep.skipped_existing else ""))
+    if rep.bounced:
+        console.print(f"[yellow]bounced:[/] {', '.join(rep.bounced)} (never emailed again)")
     for h in rep.held[:5]:
         console.print(f"[yellow]held back:[/] {h}")
+
+
+@startups_app.command("sync")
+def sync_cmd(days: int = typer.Option(30, help="Look back this many days in Gmail")) -> None:
+    """Read your Gmail: mark bounced addresses (never emailed again) and drafts you sent. Reads only; sends nothing."""
+    from .cli_jobs import open_store
+    from .startups.gmail_sync import sync
+
+    settings, prefs = _setup(False)
+    if not prefs.startups.gmail_account:
+        _fail("Set startups.gmail_account in data/preferences.yaml first.")
+    with guarded(), open_store(settings) as st:
+        rep = sync(st, prefs.startups.gmail_account, days, log=_say)
+    console.print(f"[green]✓[/] {rep.sent} marked sent; {len(rep.bounced)} bounced"
+                  + (f": {', '.join(rep.bounced)}" if rep.bounced else "."))
 
 
 @startups_app.command("run")

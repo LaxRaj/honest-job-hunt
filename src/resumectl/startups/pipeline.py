@@ -343,6 +343,37 @@ GENERIC_LOCAL = re.compile(r"^(info|hello|hi|contact|support|team|press|media|sa
 KIND_RANK = {"cto": 0, "eng_lead": 1, "founder": 2, "recruiter": 3, "other": 9}
 
 
+ROLE_WORDS = set("""founder founders co cofounder ceo cto coo cpo cfo chief executive technology technical officer operating
+product head vp vice president director engineer engineering engineers lead leader manager partner owner principal staff
+senior sr software member team recruiter recruiting talent acquisition people of and the for at in research scientist
+architect developer platform infrastructure ml ai data founding building""".split())
+TRUSTED_SOURCES = ("yc", "sec", "news")
+ELSEWHERE = [{"name": "works_here", "rubric": "The title says this person currently works at the named company, or names only "
+                                              "a role (founder, CEO, CTO, engineer) with no other employer."},
+             {"name": "elsewhere", "rubric": "The title names a different employer, or describes a customer, investor, "
+                                             "advisor, testimonial, or someone outside the company."}]
+
+
+def _words(t: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", t.lower())
+
+
+def works_elsewhere(title: str, company: str) -> bool:
+    """True when a title names an employer other than `company` ("CEO - Skyroot Aerospace" for SpaceRelays,
+    "real estate agent, Coldwell Banker"). Role-only titles ("Founder/CTO") and titles naming the company are fine."""
+    if not title.strip():
+        return False
+    comp = [w for w in _words(company) if w not in ("inc", "llc", "corp", "co", "the", "labs", "hq")]
+    for seg in re.split(r"\s+(?:at|@)\s+|[,|·•–—;()]|\s-\s", title):
+        ws = _words(seg)
+        if not ws or all(w in ROLE_WORDS for w in ws):
+            continue
+        if comp and all(w in ws for w in comp):
+            continue
+        return True
+    return False
+
+
 def person_rank(p: dict) -> tuple[int, int]:
     """Trusted source first (YC page, SEC filing, news, company site), then role."""
     src = p.get("source") or ""
@@ -566,7 +597,20 @@ def enrich_one(store: JobStore, s: dict, prefs, candidate: str, tracks: list[str
                 kind = "founder" if "sec" in (p["source"] or "") else "other"
             if "yc" in (p["source"] or "") and kind == "other":
                 kind = "founder"   # YC lists founders only
+            if works_elsewhere(p["title"] or "", s["name"]):
+                kind = "elsewhere"
             db.set_person(store, p["id"], kind=kind)
+        # people not named by a trusted source (YC page, Form D, the article): ScaleDown checks the title is really
+        # about this company. Testimonials, advisors and same-name people at other companies are set aside.
+        check = [p for p in db.people(store, s["id"]) if p["title"] and p["kind"] != "elsewhere"
+                 and not any(t in (p["source"] or "") for t in TRUSTED_SOURCES)]
+        if check:
+            about = f" ({s.get('domain') or ''}{', which builds: ' + s['building'] if s.get('building') else ''})"
+            verdicts = sd.classify_many([f"{p['name']}: {p['title']}. Company: {s['name']}{about}" for p in check],
+                                        ELSEWHERE, purpose="startups: works here?")
+            for p, v in zip(check, verdicts):
+                if v.top == "elsewhere" and v.score("elsewhere") >= 0.6:
+                    db.set_person(store, p["id"], kind="elsewhere")
         ppl = db.people(store, s["id"])
     out["people"] = len(ppl)
 
@@ -576,7 +620,7 @@ def enrich_one(store: JobStore, s: dict, prefs, candidate: str, tracks: list[str
         site_emails = list(dict.fromkeys(e for t in pages.values() for e in EMAIL_RX.findall(t)))
         pat = email_pattern(site_emails, ppl, domain)
         mx = has_mx(domain)
-        best = sorted(ppl, key=person_rank)[: prefs.people_per_company]
+        best = sorted([p for p in ppl if p["kind"] != "elsewhere"], key=person_rank)[: prefs.people_per_company]
         for p in best:
             ems: list[dict] = []
             for e in site_emails:

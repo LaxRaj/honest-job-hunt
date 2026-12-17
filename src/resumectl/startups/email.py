@@ -104,13 +104,33 @@ def pick_brag(profile, s: dict) -> tuple[Optional[str], Optional[str]]:
     return best.id, f"Most relevant: {where}, {line(best)}"
 
 
-def best_email(person: dict) -> Optional[str]:
+CONTACT_KINDS = ("cto", "eng_lead", "founder", "recruiter")
+
+
+def confirmed(e: dict) -> bool:
+    """An address we have real evidence for: printed on the company's own site, or verified by Icypeas.
+    Guesses and pattern-built addresses bounce often (5 of 7 in the first live run) and hurt your sender reputation."""
+    if e.get("bounced"):
+        return False
+    how = e.get("how") or ""
+    return how.startswith("found on site") or (how.startswith("icypeas") and e.get("verified") is True)
+
+
+def best_email(person: dict, allow_unverified: bool = False) -> Optional[str]:
     order = {"found on site": 0, "icypeas": 1, "company pattern": 2, "guess": 3}
-    ems = sorted(person.get("emails") or [], key=lambda e: next((v for k, v in order.items() if e["how"].startswith(k)), 9))
+    ems = [e for e in person.get("emails") or [] if confirmed(e) or (allow_unverified and not e.get("bounced"))]
+    ems.sort(key=lambda e: next((v for k, v in order.items() if (e.get("how") or "").startswith(k)), 9))
     return ems[0]["address"] if ems else None
 
 
-def compose(s: dict, person: dict, profile) -> Email:
+def contactable(p: dict, s: dict) -> bool:
+    """Only people whose role we know (founder / CTO / eng lead / recruiter) and whose title doesn't name another employer."""
+    from .pipeline import works_elsewhere
+
+    return p.get("kind") in CONTACT_KINDS and not works_elsewhere(p.get("title") or "", s["name"])
+
+
+def compose(s: dict, person: dict, profile, allow_unverified: bool = False) -> Email:
     from ..jobs.outreach import OutreachDraft, _draft_problems
 
     first = person["name"].split()[0]
@@ -132,7 +152,7 @@ def compose(s: dict, person: dict, profile) -> Email:
     subject = f"{s['name']}: engineer who'd like to help"[:59]
     note = f"Hi {first}, {(funding_line(s) or '').strip()} I'm {me}, {headline(profile)[:90]}. Would love to connect.".replace("  ", " ")[:280]
     probs = _draft_problems(OutreachDraft(subject=subject, email_body=body, linkedin_note=note))
-    return Email(subject, body, note, best_email(person), brag_id, probs)
+    return Email(subject, body, note, best_email(person, allow_unverified), brag_id, probs)
 
 
 def create_gmail_draft(e: Email, account: Optional[str]) -> Optional[str]:
@@ -142,7 +162,8 @@ def create_gmail_draft(e: Email, account: Optional[str]) -> Optional[str]:
         return None
     r = composio.execute("GMAIL_CREATE_EMAIL_DRAFT", {"recipient_email": e.to, "subject": e.subject, "body": e.body,
                                                       "include_signature": False}, account=account)
-    return ((r.get("data") or {}).get("id")) or None
+    d = r.get("data") or {}
+    return d.get("id") or (d.get("response_data") or {}).get("id") or (d.get("draft") or {}).get("id") or "created"
 
 
 @dataclass
@@ -150,10 +171,13 @@ class DraftReport:
     drafted: int = 0
     in_gmail: int = 0
     no_email: int = 0
+    skipped_existing: int = 0   # a draft / sent mail to that address was already in Gmail
+    bounced: list[str] = None
     held: list[str] = None  # held back by the quality gate
 
     def __post_init__(self):
         self.held = self.held or []
+        self.bounced = self.bounced or []
 
 
 def draft(store: JobStore, prefs, profile, limit: int = 15, log=lambda m: None) -> DraftReport:
@@ -161,9 +185,24 @@ def draft(store: JobStore, prefs, profile, limit: int = 15, log=lambda m: None) 
 
     rep = DraftReport()
     account = prefs.gmail_account
+    if account and composio.available():
+        from .gmail_sync import sync
+
+        rep.bounced = sync(store, account, log=log).bounced    # bounces + sent, before anything new is drafted
+    bad = db.bounced_addresses(store)
+    used = db.used_addresses(store)
     if account and composio.available():   # drafts saved before Gmail was linked: put them in Gmail now
         for o in db.outreach_rows(store):
             if o["gmail_draft_id"] or o["status"] != "drafted" or not o["to_email"]:
+                continue
+            from .gmail_sync import already_in_gmail
+
+            if o["to_email"].lower() in bad:
+                continue
+            if already_in_gmail(o["to_email"], account):   # already there: remember that, never upload again
+                with store.db:
+                    store.db.execute("UPDATE startup_outreach SET gmail_draft_id='existing' WHERE id=?", (o["id"],))
+                rep.skipped_existing += 1
                 continue
             try:
                 gid = create_gmail_draft(Email(o["subject"], o["body"], "", o["to_email"], None, []), account)
@@ -190,8 +229,9 @@ def draft(store: JobStore, prefs, profile, limit: int = 15, log=lambda m: None) 
             break
         from .pipeline import person_rank
 
+        loose = prefs.allow_unverified_emails
         ppl = sorted(db.people(store, s["id"]), key=person_rank)
-        ppl = [p for p in ppl if p["emails"]][: prefs.emails_per_company]
+        ppl = [p for p in ppl if contactable(p, s) and best_email(p, loose)][: prefs.emails_per_company]
         if not ppl:
             rep.no_email += 1
             continue
@@ -199,17 +239,26 @@ def draft(store: JobStore, prefs, profile, limit: int = 15, log=lambda m: None) 
         for p in ppl:
             if store.db.execute("SELECT 1 FROM startup_outreach WHERE person_id=?", (p["id"],)).fetchone():
                 continue
-            e = compose(s, p, profile)
+            e = compose(s, p, profile, loose)
+            if not e.to or e.to.lower() in used or e.to.lower() in bad:
+                continue
             if e.problems:
                 rep.held.append(f"{s['name']}/{p['name']}: {'; '.join(e.problems)}")
                 continue
             gid = None
             if account and composio.available():
+                from .gmail_sync import already_in_gmail
+
+                if already_in_gmail(e.to, account):
+                    rep.skipped_existing += 1
+                    log(f"{e.to}: already in your Gmail drafts or sent mail, skipped")
+                    continue
                 try:
                     gid = create_gmail_draft(e, account)
                 except composio.ComposioError as err:
                     log(f"gmail draft failed for {p['name']}: {str(err)[:150]}")
             db.save_draft(store, p["id"], e.subject, e.body, e.to, gid)
+            used.add(e.to.lower())
             rep.drafted += 1
             rep.in_gmail += int(bool(gid))
             made += 1
