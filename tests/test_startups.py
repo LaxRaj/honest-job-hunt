@@ -1,0 +1,205 @@
+"""Funded-startup outreach, offline: fake ScaleDown transport, fake Composio runner, recorded payloads."""
+
+import json
+
+import pytest
+
+from resumectl.agents import scaledown as sd
+from resumectl.integrations import composio
+from resumectl.jobs.schemas import Preferences
+from resumectl.jobs.store import JobStore
+from resumectl.startups import db
+from resumectl.startups.sources import RawItem
+
+FORM_D = """<?xml version="1.0"?>
+<edgarSubmission xmlns="http://www.sec.gov/edgar/formd">
+  <primaryIssuer><entityName>ACME ROBOTICS INC</entityName>
+    <issuerAddress><street1>1 Main St</street1><city>San Francisco</city><stateOrCountry>CA</stateOrCountry></issuerAddress>
+    <issuerPhoneNumber>415-555-0100</issuerPhoneNumber><yearOfInc><value>2024</value></yearOfInc></primaryIssuer>
+  <relatedPersonsList>
+    <relatedPersonInfo><relatedPersonName><firstName>Jane</firstName><lastName>Doe</lastName></relatedPersonName>
+      <relatedPersonRelationshipList><relationship>Executive Officer</relationship><relationship>Director</relationship></relatedPersonRelationshipList>
+      <relationshipClarification>CEO</relationshipClarification></relatedPersonInfo>
+  </relatedPersonsList>
+  <offeringData><industryGroup><industryGroupType>Other Technology</industryGroupType></industryGroup>
+    <typeOfFiling><newOrAmendment><isAmendment>false</isAmendment></newOrAmendment><dateOfFirstSale><value>2026-12-01</value></dateOfFirstSale></typeOfFiling>
+    <typesOfSecuritiesOffered><isEquityType>true</isEquityType></typesOfSecuritiesOffered>
+    <offeringSalesAmounts><totalOfferingAmount>5000000</totalOfferingAmount><totalAmountSold>3500000</totalAmountSold></offeringSalesAmounts>
+  </offeringData>
+</edgarSubmission>"""
+
+RSS = """<rss><channel>
+<item><title>Kora Security Raises $20 Million Seed Round for AI Cyber Defense - SecurityWeek</title>
+<link>https://news.google.com/a</link><guid>g1</guid><pubDate>Tue, 15 Dec 2026 10:00:00 GMT</pubDate>
+<description>Kora Security Raises $20 Million Seed Round</description><source url="x">SecurityWeek</source></item>
+<item><title>Apple ships new laptops - Verge</title><link>https://news.google.com/b</link><guid>g2</guid>
+<pubDate>Tue, 15 Dec 2026 10:00:00 GMT</pubDate><description>laptops</description><source url="x">Verge</source></item>
+</channel></rss>"""
+
+
+@pytest.fixture
+def fakes():
+    holder = {}
+
+    def install(route, comp=None):
+        sd.set_transport(route)
+        composio.set_runner(comp or (lambda slug, data, acct: {"successful": True, "data": {}}))
+        holder["ok"] = True
+
+    yield install
+    sd.set_transport(None)
+    composio.set_runner(None)
+    composio.set_budget(False, 0)
+
+
+def chat(content):
+    return 200, {"choices": [{"message": {"content": json.dumps(content)}}], "input_tokens": 50}
+
+
+def test_form_d_parse_and_filters():
+    from resumectl.startups.sources import sec
+
+    f = sec.parse_form_d(FORM_D)
+    assert f["name"] == "ACME ROBOTICS INC" and f["amount_sold"] == 3_500_000 and f["first_sale"] == "2026-12-01"
+    assert f["people"] == [{"name": "Jane Doe", "roles": ["Executive Officer", "Director"], "title": "CEO"}]
+    assert sec.keep(f, since="2026-11-01")
+    assert not sec.keep({**f, "industry": "Pooled Investment Fund"})          # funds are not startups
+    assert not sec.keep({**f, "is_amendment": True})
+    assert not sec.keep({**f, "amount_sold": 90_000_000})
+
+
+def test_sec_skipped_without_contact(monkeypatch):
+    from resumectl.startups.sources import sec
+
+    monkeypatch.delenv("SEC_CONTACT_EMAIL", raising=False)
+    assert list(sec.fetch(days=7)) == []
+
+
+def test_rss_parse_strips_publisher():
+    from resumectl.startups.sources.news import parse_rss
+
+    items = parse_rss(RSS, "gnews")
+    assert items[0].title == "Kora Security Raises $20 Million Seed Round for AI Cyber Defense"
+    assert items[0].published_at == "2026-12-15"
+
+
+def test_money_round_country_helpers():
+    from resumectl.startups.pipeline import _company_from_headline, is_us, parse_usd, round_of
+
+    assert parse_usd("$4.5 million") == 4_500_000 and parse_usd("$525K") == 525_000 and parse_usd("€2 million") is None
+    assert round_of("Acme raises $3M pre-seed", None) == "pre_seed" and round_of("Acme closes Series A", None) == "series_a"
+    assert is_us("Austin, Texas") is True and is_us("Australian") is False and is_us(None, "raises €2 Million") is False
+    assert _company_from_headline("Kora Security Raises $20 Million Seed Round") == "Kora Security"
+
+
+def test_upsert_merges_by_name_and_domain(tmp_path):
+    with JobStore(tmp_path / "j.db") as st:
+        a = db.upsert(st, {"name": "Acme AI", "round": "seed", "sources": [{"kind": "news", "url": "u1"}]})
+        b = db.upsert(st, {"name": "Acme", "website": "https://www.acme.ai/x", "investors": ["YC"], "sources": [{"kind": "yc", "url": "u2"}]})
+        assert a == b                                                  # "Acme AI" and "Acme" are the same company
+        s = db.get(st, a)
+        assert s["domain"] == "acme.ai" and len(s["sources"]) == 2 and s["investors"] == ["YC"]
+        assert db.add_person(st, a, "Cher") is None                    # needs a full name
+        pid = db.add_person(st, a, "Jane Doe", "CEO", emails=[{"address": "jane@acme.ai", "how": "guess"}])
+        db.add_person(st, a, "Jane Doe", emails=[{"address": "j@acme.ai", "how": "icypeas"}])
+        assert [e["address"] for e in db.people(st, a)[0]["emails"]] == ["jane@acme.ai", "j@acme.ai"] and pid
+
+
+def test_find_triages_and_keeps_only_funding(fakes, tmp_path, monkeypatch):
+    from resumectl.startups import pipeline
+    from resumectl.startups.sources.news import parse_rss
+
+    items = parse_rss(RSS, "gnews")
+    yc_item = RawItem(source="yc", item_id="9", url="https://www.ycombinator.com/companies/maritime", title="Maritime",
+                      published_at="2026-09-01", structured={"name": "Maritime", "website": "https://maritime.sh", "round": "seed",
+                                                             "investors": ["Y Combinator"], "location": "San Francisco, CA"})
+    monkeypatch.setattr(pipeline, "collect", lambda prefs, sources, log: items + [yc_item])
+
+    def route(path, body):
+        if path == "/classify":
+            res = []
+            for c in body["chunks"]:
+                top = "funding" if "Raises" in c["text"] else "other"
+                if body["labels"][0]["name"] == "pre_seed":
+                    top = "seed"
+                res.append({"id": c["id"], "top_label": top, "scores": {top: 0.9}})
+            return 200, {"results": res}
+        props = body["response_format"]["json_schema"]["schema"]["properties"]
+        if "company" in props:
+            return chat({"entities": [{"type": "company", "text": "Kora Security"}, {"type": "amount", "text": "$20 Million"}],
+                         "structured_result": None})
+        return chat({"structured_result": {"investors": ["Acme Ventures"], "founders": [{"name": "Ana Lee", "title": "CEO"}]}})
+
+    fakes(route)
+    prefs = Preferences().startups.model_copy(update={"days": 3650})
+    with JobStore(tmp_path / "j.db") as st:
+        rep = pipeline.find(st, prefs)
+        names = {s["name"] for s in db.listing(st)}
+        kora = db.find(st, "Kora Security")
+        again = pipeline.find(st, prefs)                               # everything already seen: nothing re-read
+        assert names == {"Kora Security", "Maritime"}
+        assert kora["round"] == "seed" and kora["amount_usd"] == 20_000_000 and kora["investors"] == ["Acme Ventures"]
+        assert [p["name"] for p in db.people(st, kora["id"])] == ["Ana Lee"]
+        assert rep.dropped.get("not a funding / launch / hiring item") == 1 and again.new_items == 0
+
+
+def test_email_pattern_inference():
+    from resumectl.startups.pipeline import apply_pattern, email_pattern
+
+    ppl = [{"name": "Jane Doe"}, {"name": "Raj Patel"}]
+    assert email_pattern(["hello@acme.ai", "jane.doe@acme.ai"], ppl, "acme.ai") == "first.last"
+    assert apply_pattern("first.last", "Raj Patel", "acme.ai") == "raj.patel@acme.ai"
+    assert email_pattern(["hello@acme.ai"], ppl, "acme.ai") is None   # generic inboxes reveal no pattern
+
+
+def test_compose_uses_only_sourced_facts(fakes, profile):
+    from resumectl.startups.email import compose
+
+    fakes(lambda path, body: (200, {"top_label": profile.brags[0].id, "scores": {profile.brags[0].id: 0.9}}))
+    s = {"name": "Acme Labs", "round": "seed", "amount_usd": 4_500_000, "investors": ["Acme Ventures"], "building": "Acme builds robots for warehouses.",
+         "hiring_roles": [], "tech": ["Python"], "sources": [{"kind": "news"}]}
+    e = compose(s, {"name": "Jane Doe", "emails": [{"address": "jane@acme.ai", "how": "icypeas (ultra_sure)"}]}, profile)
+    assert "Congrats on Acme Labs' $4.5M seed round, led by Acme Ventures." in e.body
+    assert "From what I read: Acme builds robots for warehouses." in e.body and e.to == "jane@acme.ai"
+    b = profile.brags[0]
+    assert b.technical_mechanisms[0].rstrip(".")[:40].lower() in e.body.lower()   # your own words, verbatim
+    assert "hiring" not in e.body                                                 # no role found -> no hiring line
+    assert not e.problems and "!" not in e.body
+
+
+def test_draft_one_per_company_and_daily_cap(fakes, tmp_path, profile):
+    from resumectl.startups.email import draft
+
+    calls = []
+
+    def comp(slug, data, acct):
+        calls.append((slug, data, acct))
+        return {"successful": True, "data": {"id": f"r{len(calls)}"}}
+
+    fakes(lambda path, body: (200, {"top_label": "x", "scores": {}}), comp)
+    prefs = Preferences().startups.model_copy(update={"gmail_account": "gmail_me", "daily_drafts": 1})
+    with JobStore(tmp_path / "j.db") as st:
+        for n in ("Alpha Co", "Beta Co"):
+            sid = db.upsert(st, {"name": n, "round": "seed", "sources": [{"kind": "news"}]})
+            db.update(st, sid, status="enriched")
+            db.add_person(st, sid, f"Ann {n.split()[0]}", "CTO", "cto", emails=[{"address": f"ann@{n[:4].lower()}.com", "how": "guess"}])
+            db.add_person(st, sid, f"Bob {n.split()[0]}", "CEO", "founder", emails=[{"address": f"bob@{n[:4].lower()}.com", "how": "guess"}])
+        rep = draft(st, prefs, profile)
+        rows = db.outreach_rows(st)
+    assert rep.drafted == 1 and rep.in_gmail == 1                     # daily cap 1
+    assert rows[0]["name"].startswith("Ann") and rows[0]["gmail_draft_id"] == "r1"   # CTO first, one per company
+    assert calls[0][0] == "GMAIL_CREATE_EMAIL_DRAFT" and calls[0][2] == "gmail_me" and calls[0][1]["recipient_email"].startswith("ann@")
+    assert not any(c[0].endswith("SEND_EMAIL") or c[0].endswith("SEND_DRAFT") for c in calls)   # never sends
+
+
+def test_paid_composio_tools_need_opt_in_and_budget(fakes):
+    fakes(lambda p, b: (200, {}), lambda slug, data, acct: {"successful": True, "data": {}})
+    composio.set_budget(False, 5)
+    with pytest.raises(composio.ComposioError):
+        composio.execute("LIMADATA_SEARCH_COMPANY_EMPLOYEES", {"company_domains": ["acme.ai"]})
+    composio.set_budget(True, 0.01)
+    with pytest.raises(composio.ComposioError):                       # $0.02 minimum > $0.01 left
+        composio.execute("LIMADATA_SEARCH_COMPANY_EMPLOYEES", {"company_domains": ["acme.ai"]})
+    composio.set_budget(True, 1.0)
+    assert composio.execute("LIMADATA_SEARCH_COMPANY_EMPLOYEES", {"company_domains": ["acme.ai"]})["successful"]
+    assert composio.execute("GMAIL_CREATE_EMAIL_DRAFT", {})["successful"]   # free tools need no budget

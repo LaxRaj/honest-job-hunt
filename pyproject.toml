@@ -1,0 +1,46 @@
+[project]
+name = "resumectl"
+version = "0.1.0"
+license = "MIT"
+description = "Honest job-search engine: brag bank, grounded resumes, auto-apply, and funded-startup outreach powered by ScaleDown small models."
+readme = "README.md"
+authors = [
+    { name = "LaxRaj" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "ddgs>=9.16.1",
+    "dnspython>=2.9.2",
+    "httpx>=0.29.0",
+    "pydantic>=2.7",
+    "pydantic-ai-slim[anthropic,openai]>=2.78.0",
+    "pymupdf>=2.2",
+    "python-docx>=1.2.0",
+    "python-dotenv>=1.2.4",
+    "questionary>=2.1.1",
+    "rich>=15.0.0",
+    "ruamel-yaml>=0.19.1",
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+resumectl = "resumectl.cli:app"
+
+[project.optional-dependencies]
+apply = [
+    "playwright>=1.65.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.21,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning:importlib._bootstrap", "ignore:builtin type:DeprecationWarning"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

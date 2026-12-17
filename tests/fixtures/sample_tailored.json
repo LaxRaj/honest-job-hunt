@@ -1,0 +1,131 @@
+{
+  "target_slug": "founding-engineer-applied-ai-series-a",
+  "hype_level": 4,
+  "contact": {
+    "name": "Jordan Rivera",
+    "email": "jordan.rivera@example.com",
+    "phone": "(555) 010-4477",
+    "location": "San Francisco, CA",
+    "links": {
+      "github": "https://github.com/jrivera-dev",
+      "linkedin": "https://www.linkedin.com/in/jordan-rivera-eng"
+    }
+  },
+  "summary": "Product-minded Python engineer who ships LLM features to paying users and owns payments-grade reliability, from 0-to-1 fintech to 3.1M checkouts/month.",
+  "skills": [
+    {"category": "AI/ML", "skills": ["LLM orchestration", "RAG", "Evals", "pgvector", "OpenAI API", "Anthropic API"]},
+    {"category": "Backend & Infra", "skills": ["Python", "FastAPI", "Postgres", "Redis", "Celery", "AWS (ECS, S3, Lambda)", "Terraform", "Docker"]},
+    {"category": "Languages & Frontend", "skills": ["Python", "TypeScript", "SQL", "Go", "React", "Next.js"]}
+  ],
+  "experience": [
+    {
+      "brag_id": "acme-checkout-2025",
+      "organization": "Acme Commerce",
+      "title": "Software Engineer II",
+      "location": "San Francisco, CA",
+      "start_date": "Feb 2024",
+      "end_date": "Present",
+      "bullets": [
+        {
+          "text": "Built a RAG support copilot (pgvector + BM25 rerank) as sole architect, saving ~16 hrs/wk for a 12-rep pilot and expanding to the full 45-person support org",
+          "source_brag_id": "acme-support-copilot-2025",
+          "source_quote": "~16 hrs/wk saved across a 12-rep pilot team; expanded to 45-person support org",
+          "priority_score": 10,
+          "is_stretch": false,
+          "interview_defense": "Walk through retrieval design, the hybrid reranker, and how pilot hours were measured from rep time logs."
+        },
+        {
+          "text": "Cut checkout p99 latency from 1.9s to 420ms across 3.1M checkouts/month by fanning out tax and inventory calls and adding a Postgres covering index",
+          "source_brag_id": "acme-checkout-2025",
+          "source_quote": "p99 checkout latency 1.9s -> 420ms; 3.1M checkouts/month",
+          "priority_score": 9,
+          "is_stretch": false,
+          "interview_defense": "Explain the asyncio.gather fan-out and the orders(cart_id, status) covering index with before/after traces."
+        },
+        {
+          "text": "Eliminated 95% of duplicate-charge tickets (~40/wk to ~2/wk) by designing Redis-backed idempotency keys on the Stripe charge path",
+          "source_brag_id": "acme-checkout-2025",
+          "source_quote": "duplicate-charge tickets ~40/wk -> ~2/wk; idempotency keys in Redis",
+          "priority_score": 8,
+          "is_stretch": true,
+          "stretch_reason": "95% derived from ~40 -> ~2 weekly ticket estimate",
+          "interview_defense": "Key scheme is cart_id + attempt hash with a 24h TTL matching Stripe's retry window; ticket counts come from Zendesk tags."
+        },
+        {
+          "text": "Gated every prompt change behind a CI eval suite of 220 labeled tickets, holding draft acceptance at 71% sent with minor or no edits",
+          "source_brag_id": "acme-support-copilot-2025",
+          "source_quote": "Eval harness of 220 labeled tickets in CI; 71% of drafts sent with minor or no edits",
+          "priority_score": 7,
+          "is_stretch": false,
+          "interview_defense": "Describe grader rubric, how regressions block merges, and how the 71% acceptance rate is logged."
+        }
+      ]
+    },
+    {
+      "brag_id": "ledgerlite-2023",
+      "organization": "LedgerLite (YC W22)",
+      "title": "Software Engineer",
+      "location": "Remote",
+      "start_date": "Jul 2022",
+      "end_date": "Jan 2024",
+      "bullets": [
+        {
+          "text": "Launched automated bank reconciliation as engineer #3, auto-matching 92% of transactions and turning a 3-day manual close into a paid add-on",
+          "source_brag_id": "ledgerlite-2023",
+          "source_quote": "auto-matched 92% of transactions; manual CSV process took ~3 days",
+          "priority_score": 9,
+          "is_stretch": false,
+          "interview_defense": "Explain the amount/date window matcher and merchant normalization, plus how unmatched items were routed for review."
+        },
+        {
+          "text": "Closed 3 design-partner deals and onboarded 140 SMB customers on Plaid and direct bank-feed ingestion workers running on Celery",
+          "source_brag_id": "ledgerlite-2023",
+          "source_quote": "onboarded 140 SMB customers; closed 3 design-partner deals",
+          "priority_score": 6,
+          "is_stretch": false,
+          "interview_defense": "Describe the ingestion worker topology and my role in partner demos that closed the deals."
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "brag_id": "evalkit-oss-2024",
+      "organization": "evalkit (open source)",
+      "title": "Creator & Maintainer",
+      "location": null,
+      "start_date": "May 2024",
+      "end_date": "Present",
+      "bullets": [
+        {
+          "text": "Created evalkit, a pytest plugin that snapshots LLM outputs and scores them with rubric graders, growing it to 1.2k GitHub stars",
+          "source_brag_id": "evalkit-oss-2024",
+          "source_quote": "pytest plugin that snapshots LLM outputs; 1.2k GitHub stars",
+          "priority_score": 6,
+          "is_stretch": false,
+          "interview_defense": "Demo the plugin API and explain snapshot diffing versus rubric grading trade-offs."
+        },
+        {
+          "text": "Designed rubric-grader snapshots so LLM regressions fail like ordinary unit tests in any pytest CI pipeline without extra infrastructure",
+          "source_brag_id": "evalkit-oss-2024",
+          "source_quote": "pytest plugin that snapshots LLM outputs and scores them with rubric graders",
+          "priority_score": 4,
+          "is_stretch": false,
+          "interview_defense": "Show how a failing grader surfaces as a pytest assertion with a readable diff."
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of California, Davis",
+      "degree": "B.S.",
+      "field_of_study": "Computer Science",
+      "location": "Davis, CA",
+      "start_date": "2018",
+      "end_date": "2022",
+      "gpa": "3.7",
+      "details": ["Dean's List (6 quarters)"]
+    }
+  ]
+}

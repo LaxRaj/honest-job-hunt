@@ -1,0 +1,173 @@
+tracks:
+  - name: AI engineer
+    search:
+      - AI engineer
+    titles:
+      - ai engineer
+      - technical staff
+    exclude_titles:
+      - staff
+      - principal
+      - director
+      - vp
+      - head of
+      - distinguished
+      - fellow
+  - name: Software engineer
+    search:
+      - Software engineer
+    titles:
+      - software engineer
+      - software
+      - swe
+      - sde
+      - backend
+      - back-end
+      - back end
+      - frontend
+      - front-end
+      - front end
+      - full stack
+      - full-stack
+      - fullstack
+      - platform engineer
+      - platform engineering
+      - infrastructure engineer
+      - infra engineer
+      - devops
+      - devsecops
+      - site reliability
+      - sre
+      - cloud engineer
+      - cloud infrastructure
+      - data engineer
+      - data platform
+      - analytics engineer
+      - web developer
+      - web engineer
+      - mobile engineer
+      - mobile developer
+      - ios
+      - android
+      - developer
+      - programmer
+      - api engineer
+      - implementation engineer
+      - integration engineer
+      - integrations engineer
+      - application engineer
+      - applications engineer
+      - application developer
+      - qa engineer
+      - test engineer
+      - sdet
+      - test automation
+      - quality engineer
+      - security engineer
+      - embedded software
+      - firmware
+      - systems software
+      - developer experience
+      - devex
+      - developer tools
+      - build engineer
+      - release engineer
+      - reliability engineer
+      - production engineer
+      - support engineer
+      - technical support engineer
+      - business systems
+      - developer advocate
+      - developer relations
+      - devrel
+      - content engineer
+      - community engineer
+      - tools engineer
+      - automation engineer
+      - integration developer
+    exclude_titles:
+      - staff
+      - principal
+      - director
+      - vp
+      - head of
+      - distinguished
+      - fellow
+      - business developer
+  - name: Machine learning engineer
+    search:
+      - Machine learning engineer
+    titles:
+      - machine learning engineer
+      - technical staff
+    exclude_titles:
+      - staff
+      - principal
+      - director
+      - vp
+      - head of
+      - distinguished
+      - fellow
+locations: []
+remote_ok: true
+remote_only: false
+needs_sponsorship: false
+exclude_companies:
+  - jobgether
+  - huzzle
+  - pavago
+  - crossover
+  - jobot
+  - dice
+  - hired
+  - remotehunter
+  - lensa
+exclude_keywords:
+  - active security clearance
+  - TS/SCI
+  - clearance required
+max_age_days: 60
+min_fit: 40
+daily_cap: 50
+max_per_company: 3
+hype: 4
+tailor_min_fit: 55
+premium_max_fit: 84
+outreach_min_fit: 0
+scaledown:
+  requirements: false
+  fit_gate: false
+  form_topics: false
+  fact_match: false
+  gap_triage: false
+  ingest: false
+  only: false
+startups:
+  days: 45
+  rounds:
+    - pre_seed
+    - seed
+    - series_a
+  countries:
+    - US
+  min_amount_usd: 250000
+  max_amount_usd: 30000000
+  sources:
+    - news
+    - yc
+    - hn
+    - sec
+    - x
+  yc_months: 18
+  areas:
+    - AI
+    - developer tools
+  daily_drafts: 15
+  people_per_company: 2
+  emails_per_company: 1
+  gmail_account:
+  allow_paid: false
+  paid_budget_usd: 1.0
+  router: false
+  use_batches: false
+  do_not_contact: []

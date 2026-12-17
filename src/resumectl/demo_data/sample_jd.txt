@@ -1,0 +1,20 @@
+Founding Engineer — Applied AI (Series A)
+Northwind Labs · San Francisco (hybrid)
+
+We're building AI agents that automate back-office operations for mid-market finance teams.
+We just raised our Series A and are hiring our 4th engineer.
+
+What you'll do
+- Own features end-to-end, from customer discovery calls to production
+- Build LLM-powered workflows with RAG, tool calling, and rigorous evals
+- Design reliable Python backends (FastAPI, Postgres) that process millions of transactions
+- Ship fast: weekly releases to design partners
+
+What we're looking for
+- 3+ years building production software in Python
+- Hands-on experience shipping LLM features to real users (RAG, evals, prompt iteration)
+- Strong Postgres and distributed systems fundamentals
+- Fintech, payments, or accounting domain experience is a big plus
+- You've been an early engineer at a startup and like ambiguity
+
+Nice to have: TypeScript/React, AWS, Terraform, open-source contributions.

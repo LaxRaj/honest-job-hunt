@@ -1,0 +1,465 @@
+[
+ {
+  "id": "247435cf75ef",
+  "friendly_id": "247435cf75ef-assembly-technician",
+  "name": "Assembly Technician",
+  "url": "https://seasats.breezy.hr/p/247435cf75ef-assembly-technician",
+  "published_date": "2026-11-06T18:46:40.848Z",
+  "type": {
+   "id": "fullTime",
+   "name": "Full-Time"
+  },
+  "location": {
+   "id": "6c42cbef4cad",
+   "country": {
+    "name": "United States",
+    "id": "US"
+   },
+   "state": {
+    "id": "CA",
+    "name": "California"
+   },
+   "city": "San Diego",
+   "primary": true,
+   "is_remote": false,
+   "streetAddress": {
+    "location": "Other",
+    "isOther": true,
+    "custom": "4901 Morena Blvd, Building 600, San Diego, CA 92117"
+   },
+   "name": "San Diego, CA"
+  },
+  "department": "Manufacturing",
+  "salary": "$71,000 \u2013 $80,000 / year",
+  "company": {
+   "name": "Seasats",
+   "logo_url": null,
+   "friendly_id": "seasats",
+   "isMultipleLocationsEnabled": false
+  },
+  "locations": [
+   {
+    "id": "6c42cbef4cad",
+    "country": {
+     "name": "United States",
+     "id": "US"
+    },
+    "state": {
+     "id": "CA",
+     "name": "California"
+    },
+    "city": "San Diego",
+    "primary": true,
+    "is_remote": false,
+    "streetAddress": {
+     "location": "Other",
+     "isOther": true,
+     "custom": "4901 Morena Blvd, Building 600, San Diego, CA 92117"
+    },
+    "name": "San Diego, CA"
+   }
+  ]
+ },
+ {
+  "id": "1602c36f2b5d",
+  "friendly_id": "1602c36f2b5d-cable-harness-assembly-technician",
+  "name": "Cable Harness Assembly Technician",
+  "url": "https://seasats.breezy.hr/p/1602c36f2b5d-cable-harness-assembly-technician",
+  "published_date": "2026-12-02T18:47:44.303Z",
+  "type": {
+   "id": "fullTime",
+   "name": "Full-Time"
+  },
+  "location": {
+   "id": "c0ea8b1fbe83",
+   "country": {
+    "id": "US",
+    "name": "United States"
+   },
+   "state": {
+    "id": "CA",
+    "name": "California"
+   },
+   "city": "San Diego",
+   "primary": true,
+   "is_remote": false,
+   "streetAddress": {
+    "location": "5965 Santa Fe St, San Diego, CA 92109, USA",
+    "components": [
+     {
+      "long_name": "5965",
+      "short_name": "5965",
+      "types": [
+       "street_number"
+      ]
+     },
+     {
+      "long_name": "Santa Fe Street",
+      "short_name": "Santa Fe St",
+      "types": [
+       "route"
+      ]
+     },
+     {
+      "long_name": "Clairemont",
+      "short_name": "Clairemont",
+      "types": [
+       "neighborhood",
+       "political"
+      ]
+     },
+     {
+      "long_name": "San Diego",
+      "short_name": "San Diego",
+      "types": [
+       "locality",
+       "political"
+      ]
+     },
+     {
+      "long_name": "San Diego County",
+      "short_name": "San Diego County",
+      "types": [
+       "administrative_area_level_2",
+       "political"
+      ]
+     },
+     {
+      "long_name": "California",
+      "short_name": "CA",
+      "types": [
+       "administrative_area_level_1",
+       "political"
+      ]
+     },
+     {
+      "long_name": "United States",
+      "short_name": "US",
+      "types": [
+       "country",
+       "political"
+      ]
+     },
+     {
+      "long_name": "92109",
+      "short_name": "92109",
+      "types": [
+       "postal_code"
+      ]
+     },
+     {
+      "long_name": "1623",
+      "short_name": "1623",
+      "types": [
+       "postal_code_suffix"
+      ]
+     }
+    ],
+    "lat": 32.8311978,
+    "lng": -117.2313021
+   },
+   "name": "San Diego, CA"
+  },
+  "department": "Manufacturing",
+  "salary": "$71,000 \u2013 $80,000 / year",
+  "company": {
+   "name": "Seasats",
+   "logo_url": null,
+   "friendly_id": "seasats",
+   "isMultipleLocationsEnabled": false
+  },
+  "locations": [
+   {
+    "id": "c0ea8b1fbe83",
+    "country": {
+     "id": "US",
+     "name": "United States"
+    },
+    "state": {
+     "id": "CA",
+     "name": "California"
+    },
+    "city": "San Diego",
+    "primary": true,
+    "is_remote": false,
+    "streetAddress": {
+     "location": "5965 Santa Fe St, San Diego, CA 92109, USA",
+     "components": [
+      {
+       "long_name": "5965",
+       "short_name": "5965",
+       "types": [
+        "street_number"
+       ]
+      },
+      {
+       "long_name": "Santa Fe Street",
+       "short_name": "Santa Fe St",
+       "types": [
+        "route"
+       ]
+      },
+      {
+       "long_name": "Clairemont",
+       "short_name": "Clairemont",
+       "types": [
+        "neighborhood",
+        "political"
+       ]
+      },
+      {
+       "long_name": "San Diego",
+       "short_name": "San Diego",
+       "types": [
+        "locality",
+        "political"
+       ]
+      },
+      {
+       "long_name": "San Diego County",
+       "short_name": "San Diego County",
+       "types": [
+        "administrative_area_level_2",
+        "political"
+       ]
+      },
+      {
+       "long_name": "California",
+       "short_name": "CA",
+       "types": [
+        "administrative_area_level_1",
+        "political"
+       ]
+      },
+      {
+       "long_name": "United States",
+       "short_name": "US",
+       "types": [
+        "country",
+        "political"
+       ]
+      },
+      {
+       "long_name": "92109",
+       "short_name": "92109",
+       "types": [
+        "postal_code"
+       ]
+      },
+      {
+       "long_name": "1623",
+       "short_name": "1623",
+       "types": [
+        "postal_code_suffix"
+       ]
+      }
+     ],
+     "lat": 32.8311978,
+     "lng": -117.2313021
+    },
+    "name": "San Diego, CA"
+   }
+  ]
+ },
+ {
+  "id": "dfb65a19d431",
+  "friendly_id": "dfb65a19d431-composite-fabricator-boat-builder",
+  "name": "Composite Fabricator (Boat Builder)",
+  "url": "https://seasats.breezy.hr/p/dfb65a19d431-composite-fabricator-boat-builder",
+  "published_date": "2026-12-02T18:48:23.251Z",
+  "type": {
+   "id": "fullTime",
+   "name": "Full-Time"
+  },
+  "location": {
+   "id": "017b370694bf",
+   "country": {
+    "id": "US",
+    "name": "United States"
+   },
+   "state": {
+    "id": "CA",
+    "name": "California"
+   },
+   "city": "San Diego",
+   "primary": true,
+   "is_remote": false,
+   "streetAddress": {
+    "location": "5965 Santa Fe St, San Diego, CA 92109, USA",
+    "components": [
+     {
+      "long_name": "5965",
+      "short_name": "5965",
+      "types": [
+       "street_number"
+      ]
+     },
+     {
+      "long_name": "Santa Fe Street",
+      "short_name": "Santa Fe St",
+      "types": [
+       "route"
+      ]
+     },
+     {
+      "long_name": "Clairemont",
+      "short_name": "Clairemont",
+      "types": [
+       "neighborhood",
+       "political"
+      ]
+     },
+     {
+      "long_name": "San Diego",
+      "short_name": "San Diego",
+      "types": [
+       "locality",
+       "political"
+      ]
+     },
+     {
+      "long_name": "San Diego County",
+      "short_name": "San Diego County",
+      "types": [
+       "administrative_area_level_2",
+       "political"
+      ]
+     },
+     {
+      "long_name": "California",
+      "short_name": "CA",
+      "types": [
+       "administrative_area_level_1",
+       "political"
+      ]
+     },
+     {
+      "long_name": "United States",
+      "short_name": "US",
+      "types": [
+       "country",
+       "political"
+      ]
+     },
+     {
+      "long_name": "92109",
+      "short_name": "92109",
+      "types": [
+       "postal_code"
+      ]
+     },
+     {
+      "long_name": "1623",
+      "short_name": "1623",
+      "types": [
+       "postal_code_suffix"
+      ]
+     }
+    ],
+    "lat": 32.8311978,
+    "lng": -117.2313021
+   },
+   "name": "San Diego, CA"
+  },
+  "department": "Composites",
+  "salary": "$71,000 \u2013 $80,000 / year",
+  "company": {
+   "name": "Seasats",
+   "logo_url": null,
+   "friendly_id": "seasats",
+   "isMultipleLocationsEnabled": false
+  },
+  "locations": [
+   {
+    "id": "017b370694bf",
+    "country": {
+     "id": "US",
+     "name": "United States"
+    },
+    "state": {
+     "id": "CA",
+     "name": "California"
+    },
+    "city": "San Diego",
+    "primary": true,
+    "is_remote": false,
+    "streetAddress": {
+     "location": "5965 Santa Fe St, San Diego, CA 92109, USA",
+     "components": [
+      {
+       "long_name": "5965",
+       "short_name": "5965",
+       "types": [
+        "street_number"
+       ]
+      },
+      {
+       "long_name": "Santa Fe Street",
+       "short_name": "Santa Fe St",
+       "types": [
+        "route"
+       ]
+      },
+      {
+       "long_name": "Clairemont",
+       "short_name": "Clairemont",
+       "types": [
+        "neighborhood",
+        "political"
+       ]
+      },
+      {
+       "long_name": "San Diego",
+       "short_name": "San Diego",
+       "types": [
+        "locality",
+        "political"
+       ]
+      },
+      {
+       "long_name": "San Diego County",
+       "short_name": "San Diego County",
+       "types": [
+        "administrative_area_level_2",
+        "political"
+       ]
+      },
+      {
+       "long_name": "California",
+       "short_name": "CA",
+       "types": [
+        "administrative_area_level_1",
+        "political"
+       ]
+      },
+      {
+       "long_name": "United States",
+       "short_name": "US",
+       "types": [
+        "country",
+        "political"
+       ]
+      },
+      {
+       "long_name": "92109",
+       "short_name": "92109",
+       "types": [
+        "postal_code"
+       ]
+      },
+      {
+       "long_name": "1623",
+       "short_name": "1623",
+       "types": [
+        "postal_code_suffix"
+       ]
+      }
+     ],
+     "lat": 32.8311978,
+     "lng": -117.2313021
+    },
+    "name": "San Diego, CA"
+   }
+  ]
+ }
+]

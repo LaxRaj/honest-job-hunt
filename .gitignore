@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+.env
+
+# personal workspace data (keep it in a separate private repo if you want history)
+data/
+builds/
+resumectl-demo/
+
+# screenshots and eval data from real runs (real postings, scores, logs); scripts + reports stay
+apply/
+scaledown-eval/*.json
+scaledown-eval/*.jsonl
+scaledown-eval/*.log
+*.db
+.DS_Store

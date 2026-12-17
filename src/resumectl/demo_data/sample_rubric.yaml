@@ -1,0 +1,29 @@
+slug: founding-engineer-applied-ai-series-a
+target_role: Founding Engineer, Applied AI
+company_or_tier: Series A AI startup
+raw_jd: null
+top_problems_to_solve:
+  - Turn LLM prototypes into reliable production workflows for paying design partners
+  - Build the data/backend foundation (Python, Postgres) that scales to millions of transactions
+  - Own customer-facing features end-to-end with minimal process
+top_5_percent_signals:
+  - Shipped an LLM feature to real users with an eval harness and measurable adoption
+  - 0-to-1 ownership with direct revenue or pilot conversion attached
+  - Payments/fintech correctness work (idempotency, reconciliation)
+  - Concrete latency/reliability numbers at real scale
+must_have_keywords:
+  - Python
+  - FastAPI
+  - Postgres
+  - RAG
+  - evals
+  - LLM
+  - fintech
+  - distributed systems
+  - TypeScript
+  - AWS
+preferred_framing_angle: 0-to-1 velocity + direct customer/pilot revenue, backed by production reliability numbers
+weak_framing_red_flags:
+  - Task lists without outcomes ("worked on", "responsible for")
+  - Generic "AI enthusiast" claims without shipped users or evals
+  - Big-company process language with no ownership

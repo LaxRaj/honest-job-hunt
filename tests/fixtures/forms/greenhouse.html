@@ -1,0 +1,26 @@
+<!doctype html><html><body><h2>Apply for this job</h2>
+<label for="first_name">First Name*</label><input id="first_name" type="text" required>
+<label for="last_name">Last Name*</label><input id="last_name" type="text" required>
+<label for="email">Email*</label><input id="email" type="text" required>
+<label for="resume">Attach</label><input id="resume" type="file">
+<div><label id="question_1-label">Do you require visa sponsorship?*</label>
+  <div class="select__control"><input class="select__input" id="question_1" role="combobox" aria-required="true" type="text" value=""></div>
+  <input type="hidden" name="question_1" id="question_1_value" required></div>
+<div id="iti" style="display:none"><div role="option">Afghanistan+93</div><div role="option">No</div></div>
+<button type="submit" id="go">Submit application</button>
+<script src="_thanks.js"></script>
+<script>
+// minimal react-select: typing opens a listbox of options scoped by id
+const box = document.getElementById('question_1');
+box.addEventListener('input', () => {
+  let lb = document.getElementById('react-select-question_1-listbox'); if (lb) lb.remove();
+  lb = document.createElement('div'); lb.id = 'react-select-question_1-listbox'; lb.setAttribute('role', 'listbox');
+  ['Yes', 'No'].filter(o => o.toLowerCase().startsWith(box.value.toLowerCase())).forEach((o, i) => {
+    const d = document.createElement('div'); d.id = 'react-select-question_1-option-' + i; d.setAttribute('role', 'option'); d.innerText = o;
+    d.onclick = () => { document.getElementById('question_1_value').value = o; box.value = ''; box.setAttribute('data-chosen', o); lb.remove(); };
+    lb.appendChild(d);
+  });
+  box.setAttribute('aria-controls', lb.id); box.parentElement.appendChild(lb);
+});
+wireSubmit(document.getElementById('go'), '#first_name, #last_name, #email, #question_1_value');
+</script></body></html>

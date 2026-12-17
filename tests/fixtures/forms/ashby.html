@@ -1,0 +1,30 @@
+<!doctype html><html><body><div id="form">
+<div data-field-path="_systemfield_name"><label for="_systemfield_name">Legal Name</label><input name="_systemfield_name" id="_systemfield_name" type="text" required></div>
+<div data-field-path="_systemfield_email"><label for="_systemfield_email">Email</label><input name="_systemfield_email" id="_systemfield_email" type="email" required></div>
+<div data-field-path="_systemfield_resume"><label for="_systemfield_resume">Resume</label><input id="_systemfield_resume" type="file"></div>
+<div data-field-path="_systemfield_location"><label for="_systemfield_location">Where are you currently located?</label>
+  <input placeholder="Start typing..." role="combobox" aria-autocomplete="list" value=""><input type="hidden" name="loc_value" required></div>
+<div data-field-path="date1"><label for="date1">When can you start a new role?</label><div><input type="text" placeholder="Pick date..." name="date1" required></div></div>
+<div data-field-path="bool1"><label for="bool1">Are you authorized to work in the country where the job is located?</label>
+  <div><button type="button" data-option="yes">Yes</button><button type="button" data-option="no">No</button><input type="checkbox" name="bool1" tabindex="-1" style="display:none"></div></div>
+<div data-field-path="ack1"><fieldset><label for="ack1">Applicant Arbitration Agreement Acknowledgement</label>
+  <div><span><input type="checkbox" id="x_ack1-labeled-checkbox-0" name="I acknowledge the Arbitration Agreement."></span><label for="x_ack1-labeled-checkbox-0">I acknowledge the Arbitration Agreement.</label></div></fieldset></div>
+<div data-field-path="vet"><fieldset><label for="vet">Veteran Status</label>
+  <div><input type="radio" id="v-0" name="vet_r" value="a"><label for="v-0">I am not a protected veteran</label></div>
+  <div><input type="radio" id="v-1" name="vet_r" value="b"><label for="v-1">I decline to self-identify</label></div></fieldset></div>
+<button id="go">Submit Application</button></div>
+<script src="_thanks.js"></script>
+<script>
+document.querySelectorAll('[data-field-path=bool1] button').forEach(b => b.onclick = () => {
+  document.querySelector('input[name=bool1]').checked = b.dataset.option === 'yes'; b.setAttribute('aria-pressed', 'true'); });
+const c = document.querySelector('[data-field-path=_systemfield_location] input[role=combobox]');
+c.addEventListener('input', () => {
+  let lb = document.getElementById('loc-lb'); if (lb) lb.remove();
+  lb = document.createElement('div'); lb.id = 'loc-lb'; lb.setAttribute('role', 'listbox');
+  ['San Francisco, California, United States', 'San Francisco, Córdoba, Argentina'].forEach(t => {
+    const o = document.createElement('div'); o.setAttribute('role', 'option'); o.innerText = t;
+    o.onclick = () => { c.value = t; document.querySelector('input[name=loc_value]').value = t; lb.remove(); }; lb.appendChild(o); });
+  document.body.appendChild(lb);
+});
+wireSubmit(document.getElementById('go'), '#_systemfield_name, #_systemfield_email, input[name=loc_value], input[name=date1]');
+</script></body></html>

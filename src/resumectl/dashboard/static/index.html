@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>resumectl · flight deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0e0c; --panel: #151612; --panel-2: #1c1d18; --line: #2b2c25; --ink: #ecead8; --muted: #8d8b78;
+    --signal: #ff6a1a; --signal-dim: #ff6a1a33; --go: #4ade80; --go-dim: #4ade8022; --warn: #facc15; --warn-dim: #facc1522;
+    --stop: #f87171; --stop-dim: #f8717122; --info: #7dd3fc; --info-dim: #7dd3fc22;
+    --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --sans: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f1efe4; --panel: #fbfaf3; --panel-2: #f4f2e7; --line: #d9d6c4; --ink: #1b1b16; --muted: #6f6c5a;
+      --signal: #d9480f; --signal-dim: #d9480f22; --go: #15803d; --go-dim: #15803d18; --warn: #a16207; --warn-dim: #a1620718;
+      --stop: #b91c1c; --stop-dim: #b91c1c14; --info: #0369a1; --info-dim: #0369a114; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; }
+  body::before { /* faint scanline grain: the departures-board feel */
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+    background: repeating-linear-gradient(0deg, transparent 0 3px, color-mix(in srgb, var(--ink) 3%, transparent) 3px 4px);
+  }
+  a { color: inherit; }
+  .wrap { position: relative; z-index: 1; max-width: 1360px; margin: 0 auto; padding: 28px 28px 80px; }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
+  .brand { font-family: var(--display); font-weight: 900; font-size: 44px; letter-spacing: .02em; line-height: .9; text-transform: uppercase; }
+  .brand span { color: var(--signal); }
+  .brand small { display: block; font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .18em; color: var(--muted); margin-top: 8px; }
+  .live { font-family: var(--mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--go); box-shadow: 0 0 0 0 var(--go); animation: pulse 2s infinite; }
+  .dot.stale { background: var(--stop); animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--go) 60%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 22px; border: 1px solid var(--line); background: var(--panel); }
+  .tile { padding: 18px 20px 16px; border-right: 1px solid var(--line); position: relative; opacity: 0; transform: translateY(6px); animation: rise .5s forwards; }
+  .tile:last-child { border-right: 0; }
+  .tile:nth-child(2) { animation-delay: .06s } .tile:nth-child(3) { animation-delay: .12s } .tile:nth-child(4) { animation-delay: .18s }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .tile .k { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .tile .v { font-family: var(--display); font-weight: 700; font-size: 64px; line-height: 1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .tile .s { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .tile.hot .v { color: var(--signal); }
+  .flap { display: inline-block; background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 0 6px; margin-right: 2px; }
+
+  .row2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; margin-top: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); padding: 16px 18px; }
+  .card h3 { margin: 0 0 12px; font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; }
+  .funnel { display: flex; height: 34px; border: 1px solid var(--line); overflow: hidden; }
+  .funnel div { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 11px; white-space: nowrap; overflow: hidden; min-width: 2px; transition: flex-grow .6s ease; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: -1px; }
+  .legend b { color: var(--ink); font-weight: 600; }
+  .trend { display: flex; align-items: flex-end; gap: 4px; height: 96px; padding-top: 6px; }
+  .trend .b { flex: 1; background: var(--signal); min-height: 2px; position: relative; opacity: .85; transition: height .5s; }
+  .trend .b:hover { opacity: 1; }
+  .trend .b span { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .trend-axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+  nav.tabs { display: flex; gap: 0; margin-top: 26px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.tabs button { all: unset; cursor: pointer; padding: 10px 18px 9px; font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+  nav.tabs button:hover { color: var(--ink); }
+  nav.tabs button.on { color: var(--ink); border-bottom-color: var(--signal); }
+  nav.tabs .n { font-family: var(--mono); font-size: 11px; font-weight: 500; margin-left: 6px; color: var(--signal); vertical-align: 3px; }
+
+  .toolbar { display: flex; gap: 10px; align-items: center; margin: 14px 0 10px; flex-wrap: wrap; }
+  input[type=search], select { background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 8px 10px; font-family: var(--mono); font-size: 13px; min-width: 260px; }
+  select { min-width: 0; }
+  .hint { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  code { font-family: var(--mono); background: var(--panel-2); border: 1px solid var(--line); padding: 1px 6px; font-size: 12px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); }
+  th { text-align: left; font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 9px 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:hover td { background: var(--panel-2); }
+  td.fit { font-family: var(--display); font-size: 26px; font-weight: 700; width: 74px; font-variant-numeric: tabular-nums; }
+  .match { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 2px; cursor: help; white-space: nowrap; }
+  .match b { color: var(--ink); font-weight: 600; }
+  .match.hint-up b { color: var(--warn); }
+  .out-sec { margin: 18px 0 8px; display: flex; align-items: baseline; gap: 12px; }
+  .out-sec h3 { margin: 0; font-family: var(--display); font-size: 22px; letter-spacing: .03em; text-transform: uppercase; }
+  .co { font-weight: 600; }
+  .ti { color: var(--ink); }
+  .meta { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .chip { display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border: 1px solid currentColor; border-radius: 2px; white-space: nowrap; }
+  .c-submitted { color: var(--go); background: var(--go-dim); } .c-needs_manual { color: var(--warn); background: var(--warn-dim); }
+  .c-scored, .c-tailored { color: var(--info); background: var(--info-dim); } .c-failed, .c-low_fit { color: var(--stop); background: var(--stop-dim); }
+  .c-skipped, .c-filtered_out, .c-candidate, .c-discovered { color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn { all: unset; cursor: pointer; font-family: var(--mono); font-size: 11.5px; padding: 4px 9px; border: 1px solid var(--line); background: var(--panel-2); white-space: nowrap; }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--signal); color: #160a02; border-color: var(--signal); font-weight: 600; }
+  .btn.ok { color: var(--go); border-color: color-mix(in srgb, var(--go) 50%, transparent); }
+  .btn.dim { color: var(--muted); }
+  .why { font-size: 12.5px; color: var(--muted); margin-top: 4px; max-width: 620px; }
+  .q { font-size: 12.5px; margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--warn); }
+
+  .blockers { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+  .blk { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--warn); padding: 10px 12px; }
+  .blk b { font-family: var(--display); font-size: 26px; color: var(--warn); margin-right: 8px; vertical-align: -3px; }
+
+  .qa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .qa { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--warn); padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .qa.stale { border-left-color: var(--line); opacity: .7; }
+  .qa.upload { border-left-color: var(--info); }
+  .qa-top { display: flex; align-items: baseline; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .qa-top b { font-family: var(--display); font-size: 28px; line-height: 1; color: var(--warn); }
+  .qa.upload .qa-top b { color: var(--info); }
+  .qa-label { font-size: 13.5px; line-height: 1.45; }
+  .qa-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .qa-opts .btn { padding: 6px 12px; font-size: 12.5px; }
+  .qa-opts .btn:hover { background: var(--signal); color: #160a02; border-color: var(--signal); }
+  .qa textarea, .qa input[type=text] { width: 100%; font: 13px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 7px 9px; resize: vertical; }
+  .qa textarea:focus, .qa input[type=text]:focus { outline: none; border-color: var(--signal); }
+  .qa-row { display: flex; gap: 6px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .qa details { font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+  .qa details summary { cursor: pointer; }
+  .qa details input { margin-top: 6px; font-family: var(--mono) !important; font-size: 11.5px !important; }
+  .qa-more { margin: 6px 0 14px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .qa-more summary { cursor: pointer; }
+  .qa.rule { border-left-color: var(--signal); }
+  .qa.rule .qa-top b { color: var(--signal); }
+  .qa-ex { margin: 0; padding-left: 16px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .qa-form { display: grid; gap: 8px; }
+  .qa-form label { font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+  .qa select { font: 13px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 6px 8px; }
+  .alarm { background: var(--stop-dim); border: 1px solid var(--stop); padding: 12px 14px; margin: 16px 0 6px; font-size: 13px; line-height: 1.5; }
+  .alarm b { color: var(--stop); }
+  /* market: one hue, two validated steps (required / nice-to-have); status always icon + word, never color alone */
+  :root { --must: #3aa8e0; --nice: #1f6e9e; }
+  @media (prefers-color-scheme: light) { :root { --must: #0369a1; --nice: #4b9fd6; } }
+  .mk-head { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; margin: 18px 0 8px; }
+  .mk-head .big { font-family: var(--display); font-size: 54px; line-height: .9; }
+  .mk-head small { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin-top: 6px; }
+  .mk-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .mk-grid { grid-template-columns: 1fr; } }
+  .mk-card { background: var(--panel); border: 1px solid var(--line); padding: 14px 16px; }
+  .mk-card h4 { margin: 0 0 4px; font-family: var(--display); font-size: 19px; letter-spacing: .03em; text-transform: uppercase; }
+  .mk-card .sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .mk-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 74px 150px; gap: 10px; align-items: center; padding: 3px 0; font-size: 12.5px; }
+  .mk-row.sig { grid-template-columns: minmax(0, 1fr) 150px 44px; }
+  .mk-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mk-track { height: 10px; display: flex; gap: 2px; }
+  .mk-track i { display: block; height: 100%; }
+  .mk-track i:first-child { border-radius: 0; }
+  .mk-track i:last-child { border-radius: 0 4px 4px 0; }
+  .mk-num { font-family: var(--mono); font-size: 11.5px; text-align: right; color: var(--ink); }
+  .mk-you { font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+  .mk-you.ev { color: var(--go); } .mk-you.ask { color: var(--warn); } .mk-you.miss { color: var(--stop); }
+  .mk-legend { display: flex; gap: 14px; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .mk-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; background: var(--sw); }
+  .mk-proj { border-top: 1px solid var(--line); padding: 10px 0; font-size: 13px; line-height: 1.5; }
+  .mk-proj:first-of-type { border-top: 0; }
+  .mk-proj b { font-family: var(--mono); font-size: 12px; }
+  .mk-proj q { display: block; margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--go); color: var(--ink); quotes: none; }
+  .mk-tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font: 12px var(--mono); padding: 6px 9px; z-index: 20; opacity: 0; transition: opacity .1s; max-width: 320px; }
+  .mk-tip.on { opacity: 1; }
+  .section-h { font-family: var(--display); font-size: 22px; letter-spacing: .02em; text-transform: uppercase; margin: 22px 0 4px; }
+
+  .out-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+  .oc { background: var(--panel); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .oc.sent { opacity: .55; }
+  .oc .who { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .oc .who b { font-size: 15px; }
+  .oc .subj { font-family: var(--mono); font-size: 12.5px; }
+  .oc pre { white-space: pre-wrap; font-family: var(--sans); font-size: 13px; line-height: 1.5; margin: 0; background: var(--panel-2); border: 1px solid var(--line); padding: 10px 12px; max-height: 220px; overflow: auto; }
+  .oc .note { font-size: 12.5px; color: var(--muted); }
+  .guess { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .guess em { font-style: normal; color: var(--warn); }
+  .empty { padding: 40px; text-align: center; color: var(--muted); font-family: var(--mono); border: 1px dashed var(--line); background: var(--panel); }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); font-family: var(--mono); font-size: 12px; padding: 8px 14px; opacity: 0; transition: .25s; z-index: 10; }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  @media (max-width: 900px) { .board { grid-template-columns: repeat(2, 1fr); } .tile:nth-child(2) { border-right: 0; } .row2 { grid-template-columns: 1fr; } .tile .v { font-size: 48px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .tile { opacity: 1; transform: none; } }
+
+  [hidden] { display: none !important; }
+  /* build tab (resume studio) */
+  .st { display: grid; grid-template-columns: 370px 1fr; gap: 18px; margin-top: 16px; align-items: start; }
+  .st-form { display: grid; gap: 12px; position: sticky; top: 12px; }
+  .st-form label { display: grid; gap: 5px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .st-form input[type=text], .st-form input[type=url], .st-form input[type=search], .st-form textarea, .st-form select { width: 100%; min-width: 0; font: 13px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 8px 10px; text-transform: none; letter-spacing: 0; }
+  .st-form textarea { min-height: 190px; resize: vertical; font-size: 12.5px; line-height: 1.45; }
+  .st-form :is(input, textarea, select):focus { outline: none; border-color: var(--signal); }
+  .st-form select[size] { padding: 0; }
+  .st-form select[size] option { padding: 5px 8px; }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); }
+  .seg button { all: unset; cursor: pointer; text-align: center; padding: 8px 4px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--signal); color: #160a02; font-weight: 600; }
+  .st-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .st-hype { display: flex; align-items: center; gap: 10px; }
+  .st-hype input { flex: 1; accent-color: var(--signal); }
+  .st-hype b { font-family: var(--display); font-size: 28px; color: var(--signal); width: 18px; }
+  .st-guide { font-size: 12px; color: var(--muted); line-height: 1.4; text-transform: none; letter-spacing: 0; font-family: var(--sans); }
+  .st-check { display: flex !important; grid-template-columns: none; align-items: center; gap: 8px; cursor: pointer; }
+  .st-go { all: unset; cursor: pointer; text-align: center; padding: 12px; font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; background: var(--signal); color: #160a02; }
+  .st-go[disabled] { opacity: .45; cursor: wait; }
+  .st-log { font-family: var(--mono); font-size: 11.5px; line-height: 1.55; color: var(--muted); background: var(--panel-2); border: 1px solid var(--line); padding: 8px 10px; max-height: 200px; overflow: auto; white-space: pre-wrap; }
+  .st-log .err { color: var(--stop); }
+  .st-recent { display: grid; gap: 2px; max-height: 260px; overflow: auto; }
+  .st-recent button { all: unset; cursor: pointer; padding: 6px 8px; font-size: 12.5px; border-left: 2px solid transparent; }
+  .st-recent button:hover { background: var(--panel-2); }
+  .st-recent button.on { border-left-color: var(--signal); background: var(--panel-2); }
+  .st-recent small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .st-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+  .st-head h2 { margin: 0; font-family: var(--display); font-size: 34px; line-height: 1; text-transform: uppercase; letter-spacing: .02em; }
+  .st-audit { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin: 12px 0; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .st-audit .kw { display: inline-block; padding: 1px 6px; margin: 2px 3px 2px 0; border: 1px solid var(--line); font-size: 11px; }
+  .st-audit .kw.hit { color: var(--go); border-color: color-mix(in srgb, var(--go) 40%, transparent); }
+  .st-audit .kw.miss { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+  .st-pane { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(380px, 1fr); gap: 16px; align-items: start; }
+  .st-pdf { width: 100%; height: 1040px; border: 1px solid var(--line); background: #fff; }
+  .st-sec { margin-bottom: 16px; }
+  .st-sec h4 { margin: 0 0 6px; font-size: 13.5px; } .st-sec h4 span { font-family: var(--mono); font-weight: 400; font-size: 11px; color: var(--muted); margin-left: 6px; }
+  .st-b { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--line); padding: 8px 10px; margin-bottom: 6px; display: grid; gap: 6px; }
+  .st-b.stretch { border-left-color: var(--warn); }
+  .st-b.bad { border-left-color: var(--stop); }
+  .st-b textarea { width: 100%; font: 13px/1.45 var(--sans); color: var(--ink); background: transparent; border: 1px solid transparent; padding: 4px 6px; resize: vertical; min-height: 56px; }
+  .st-b textarea:hover { border-color: var(--line); } .st-b textarea:focus { outline: none; border-color: var(--signal); background: var(--panel-2); }
+  .st-b .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .st-b .cnt { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-right: auto; }
+  .st-b .cnt.off { color: var(--stop); }
+  .st-b .flag { font-size: 12px; color: var(--warn); } .st-b .prob { font-size: 12px; color: var(--stop); }
+  .st-b details { font-size: 12px; color: var(--muted); } .st-b details summary { cursor: pointer; font-family: var(--mono); font-size: 11px; }
+  .st-b .dir { flex: 1; min-width: 120px; font: 12px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 4px 7px; }
+  .st-b.busy { opacity: .55; pointer-events: none; }
+  .st-warn { background: var(--warn-dim); border: 1px solid var(--warn); padding: 8px 12px; margin: 10px 0; font-size: 13px; }
+  .st-chat { display: grid; gap: 12px; }
+  .st-msgs { display: grid; gap: 8px; max-height: 520px; overflow: auto; padding: 4px 2px; }
+  .st-msg { max-width: 82%; padding: 9px 12px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; border: 1px solid var(--line); }
+  .st-msg.ai { background: var(--panel); justify-self: start; border-left: 3px solid var(--signal); }
+  .st-msg.me { background: var(--panel-2); justify-self: end; }
+  .st-msg.thinking { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .st-say { display: flex; gap: 8px; align-items: stretch; }
+  .st-say textarea { flex: 1; min-height: 64px; font: 13.5px/1.45 var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 8px 10px; resize: vertical; }
+  .st-say textarea:focus { outline: none; border-color: var(--signal); }
+  .st-ents { display: grid; gap: 10px; }
+  .st-ent { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--go); padding: 10px 12px; display: grid; gap: 8px; }
+  .st-ent.off { opacity: .5; border-left-color: var(--line); }
+  .st-ent .grid { display: grid; grid-template-columns: 1fr 1fr 110px 110px; gap: 8px; }
+  .st-ent input[type=text], .st-ent textarea { width: 100%; font: 13px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 6px 8px; }
+  .st-ent textarea { min-height: 70px; resize: vertical; }
+  .st-ent label { display: grid; gap: 3px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .st-ent q { display: block; font-size: 12px; color: var(--muted); font-style: italic; }
+  .st-tools { display: grid; gap: 10px; margin-bottom: 16px; }
+  .st-tools .card { padding: 10px 12px; }
+  .st-tools h5 { margin: 0 0 8px; font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .st-ask .st-msgs { max-height: 260px; }
+  .st-ask .st-msg { max-width: 92%; font-size: 13px; }
+  .st-ask ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; white-space: normal; }
+  .st-ask li.ok { color: var(--go); } .st-ask li.no { color: var(--warn); }
+  .st-ask .st-say textarea { min-height: 48px; font-size: 13px; }
+  .st-lay { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px; }
+  .st-lay select { font: 12.5px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 5px 7px; }
+  .st-fillbar { flex: 1; min-width: 90px; height: 6px; background: var(--panel-2); border: 1px solid var(--line); position: relative; }
+  .st-fillbar i { position: absolute; inset: 0 auto 0 0; background: var(--go); }
+  .st-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
+  .st-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; border: 1px solid var(--line); font-size: 12px; background: var(--panel-2); }
+  .st-chip button { all: unset; cursor: pointer; padding: 0 4px; color: var(--muted); } .st-chip button:hover { color: var(--ink); }
+  .st-chip.sug { border-style: dashed; background: transparent; }
+  .st-chip.sug .add { color: var(--signal); font-weight: 700; }
+  .st-chip small { color: var(--muted); font-family: var(--mono); font-size: 10px; margin-right: 2px; }
+  .st-addskill { display: flex; gap: 6px; margin-top: 6px; } .st-addskill input { flex: 1; font: 12.5px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 5px 7px; }
+  .st-busy { opacity: .55; pointer-events: none; }
+  @media (max-width: 1100px) { .st, .st-pane { grid-template-columns: 1fr; } .st-form { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">resume<span>ctl</span> · flight deck<small>every application, every link, live</small></div>
+    <div class="live"><span class="dot" id="dot"></span><span id="updated">connecting…</span></div>
+  </header>
+
+  <section class="board" id="board"></section>
+
+  <section class="row2">
+    <div class="card"><h3><span>Pipeline</span><span id="pipe-total"></span></h3><div class="funnel" id="funnel"></div><div class="legend" id="legend"></div></div>
+    <div class="card"><h3><span>Submitted · last 14 days</span><span id="week"></span></h3><div class="trend" id="trend"></div><div class="trend-axis" id="trend-axis"></div></div>
+  </section>
+
+  <nav class="tabs" id="tabs"></nav>
+  <section id="view"></section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => (/^(https?:\/\/|\/files\/|mailto:)/i.test(u || "") ? u : "#");
+const fmtDate = (s) => (s ? s.slice(0, 10) : "");
+const STATUS_COLORS = { submitted: "var(--go)", tailored: "var(--info)", scored: "color-mix(in srgb, var(--info) 60%, transparent)",
+  needs_manual: "var(--warn)", candidate: "color-mix(in srgb, var(--muted) 55%, transparent)", low_fit: "color-mix(in srgb, var(--stop) 45%, var(--panel))", failed: "var(--stop)", skipped: "var(--line)" };
+const LABEL = { submitted: "applied", tailored: "ready", scored: "queued", needs_manual: "needs you", candidate: "unscored", low_fit: "low fit", failed: "failed", skipped: "skipped" };
+
+const TABS = [
+  { id: "build", label: "Build" },
+  { id: "applied", label: "Applied", status: "submitted" },
+  { id: "ready", label: "Queued", status: "tailored,scored" },
+  { id: "manual", label: "Needs you", status: "needs_manual" },
+  { id: "startups", label: "Startups" },
+  { id: "outreach", label: "Outreach" },
+  { id: "companies", label: "Companies" },
+  { id: "market", label: "Market" },
+  { id: "all", label: "Low fit / other", status: "low_fit,failed,skipped,candidate" },
+];
+let tab = location.hash.slice(1) || "applied";
+let S = null, query = "", trackFilter = "";
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 1600); }
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+  return r.json();
+}
+async function post(path, body) {
+  return api(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Resumectl": "1" }, body: JSON.stringify(body) });
+}
+
+function renderBoard() {
+  const c = S.counts;
+  const tiles = [
+    { k: "Applied today", v: S.submitted_today, s: `${S.submitted_week} this week · cap ${S.daily_cap}/day${S.cost && S.cost.calls
+        ? ` · spent $${S.cost.today.toFixed(2)} today${S.cost.per_application != null ? `, $${S.cost.per_application.toFixed(2)}/application (7d)` : ""}` : ""}`, hot: true },
+    { k: "Companies applied", v: S.applied_companies, s: `${c.submitted} applications total` },
+    { k: "Queued to apply", v: S.applicable_now, s: `${S.ready_jobs} jobs at ${S.ready_companies} companies${S.days_to_clear ? ` · ~${S.days_to_clear} day(s) at cap` : ""}` },
+    { k: "Companies in reach", v: S.pipeline_companies, s: `${S.companies_total} boards tracked · ${S.unscored} jobs not yet scored` },
+  ];
+  $("#board").innerHTML = tiles.map((t) => `<div class="tile ${t.hot ? "hot" : ""}"><div class="k">${t.k}</div><div class="v">${t.v}</div><div class="s">${esc(t.s)}</div></div>`).join("");
+}
+
+function renderFunnel() {
+  const keys = ["submitted", "tailored", "scored", "needs_manual", "candidate", "low_fit", "failed", "skipped"];
+  const total = keys.reduce((a, k) => a + (S.counts[k] || 0), 0) || 1;
+  $("#pipe-total").textContent = `${total.toLocaleString()} jobs past the filters · ${S.counts.filtered_out.toLocaleString()} filtered out`;
+  $("#funnel").innerHTML = keys.filter((k) => S.counts[k]).map((k) =>
+    `<div title="${LABEL[k]}: ${S.counts[k]}" style="flex-grow:${S.counts[k]};background:${STATUS_COLORS[k]};color:${["submitted","tailored","needs_manual","failed"].includes(k) ? "#0d0e0c" : "var(--ink)"}">${S.counts[k] / total > .06 ? S.counts[k] : ""}</div>`).join("");
+  $("#legend").innerHTML = keys.map((k) => `<span><i style="background:${STATUS_COLORS[k]}"></i>${LABEL[k]} <b>${(S.counts[k] || 0).toLocaleString()}</b></span>`).join("");
+  const max = Math.max(1, ...S.trend.map((d) => d.n));
+  $("#trend").innerHTML = S.trend.map((d) => `<div class="b" title="${d.day}: ${d.n}" style="height:${(d.n / max) * 100}%">${d.n ? `<span>${d.n}</span>` : ""}</div>`).join("");
+  $("#trend-axis").innerHTML = `<span>${S.trend[0].day.slice(5)}</span><span>today</span>`;
+  $("#week").textContent = `${S.submitted_week} in 7 days`;
+}
+
+function renderTabs() {
+  const n = { applied: S.counts.submitted, ready: S.counts.scored + S.counts.tailored, manual: S.counts.needs_manual,
+    outreach: (S.outreach_due ?? (S.outreach.drafted || 0)) || "", companies: S.companies_total, market: S.market_tracks || "", all: S.counts.low_fit + S.counts.failed + S.counts.skipped + S.counts.candidate };
+  $("#tabs").innerHTML = TABS.map((t) => `<button class="${t.id === tab ? "on" : ""}" data-tab="${t.id}">${t.label}<span class="n">${n[t.id] ?? ""}</span></button>`).join("");
+}
+
+function linkButtons(j) {
+  const f = j.files || {};
+  const b = [];
+  if (j.url) b.push(`<a class="btn" target="_blank" rel="noopener" href="${esc(safeUrl(j.url))}">posting ↗</a>`);
+  if (j.apply_url && j.status !== "submitted") b.push(`<a class="btn primary" target="_blank" rel="noopener" href="${esc(safeUrl(j.apply_url))}">apply ↗</a>`);
+  if (f.resume) b.push(`<a class="btn" target="_blank" href="${esc(f.resume)}">resume.pdf</a>`);
+  if (f.after) b.push(`<a class="btn" target="_blank" href="${esc(f.after)}">confirmation</a>`);
+  if (f.before) b.push(`<a class="btn" target="_blank" href="${esc(f.before)}">filled form</a>`);
+  if (f.audit) b.push(`<a class="btn dim" target="_blank" href="${esc(f.audit)}">answers</a>`);
+  if (f.cheat_sheet) b.push(`<a class="btn dim" target="_blank" href="${esc(f.cheat_sheet)}">cheat sheet</a>`);
+  return b.join("");
+}
+
+function actionButtons(j) {
+  const a = [];
+  if (["needs_manual", "failed"].includes(j.status)) a.push(`<button class="btn primary" data-open="${esc(j.key)}" title="Opens a browser window with everything we can answer already filled in">open pre-filled</button>`);
+  if (j.status !== "submitted") a.push(`<button class="btn ok" data-act="submitted" data-key="${esc(j.key)}">mark applied</button>`);
+  if (!["skipped", "submitted"].includes(j.status)) a.push(`<button class="btn dim" data-act="skipped" data-key="${esc(j.key)}">skip</button>`);
+  if (["needs_manual", "failed", "skipped", "low_fit"].includes(j.status)) a.push(`<button class="btn" data-act="retry" data-key="${esc(j.key)}">re-queue</button>`);
+  return a.join("");
+}
+
+function matchBadge(j) {
+  const m = j.match;
+  if (!m || m.pct == null) return "";
+  const tip = [`Resume covers ${m.covered.length} of ${m.asked} skills this posting names.`,
+    m.missing_but_yours.length ? `You have but the resume doesn't say: ${m.missing_but_yours.join(", ")}` : "",
+    m.missing_not_yours.length ? `Not in your Brag Bank (gaps, not padding): ${m.missing_not_yours.join(", ")}` : ""].filter(Boolean).join("\n");
+  return `<span class="match ${m.missing_but_yours.length ? "hint-up" : ""}" title="${esc(tip)}">match <b>${m.pct}%</b></span>`;
+}
+
+function jobRow(j) {
+  const why = j.status === "needs_manual" && j.blocking.length
+    ? j.blocking.map((q) => `<div class="q">${esc(q)}</div>`).join("")
+    : (j.reason ? `<div class="why">${esc(j.reason)}</div>` : (j.reasons[0] ? `<div class="why">${esc(j.reasons[0])}</div>` : ""));
+  return `<tr>
+    <td class="fit">${j.fit ?? "–"}${matchBadge(j)}</td>
+    <td><div class="co">${esc(j.company)}</div><div class="ti">${esc(j.title)}</div>
+      <div class="meta">${j.remote ? "remote · " : ""}${esc(j.location)} · ${esc(j.ats)}${j.track ? " · " + esc(j.track) : ""}${j.applied_at ? " · applied " + fmtDate(j.applied_at) : ""}</div>${why}</td>
+    <td><span class="chip c-${esc(j.status)}">${esc(LABEL[j.status] || j.status)}</span></td>
+    <td><div class="links">${linkButtons(j)}</div><div class="links" style="margin-top:6px">${actionButtons(j)}</div></td>
+  </tr>`;
+}
+
+function toolbar(extra = "") {
+  const tracks = S.tracks.map((t) => `<option ${t.track === trackFilter ? "selected" : ""} value="${esc(t.track === "—" ? "" : t.track)}">${esc(t.track)} (${t.n})</option>`).join("");
+  return `<div class="toolbar"><input type="search" id="q" placeholder="filter company, title, location…" value="${esc(query)}">
+    <select id="track"><option value="">all tracks</option>${tracks}</select>${extra}</div>`;
+}
+
+async function renderView() {
+  const t = TABS.find((x) => x.id === tab) || TABS[0];
+  const v = $("#view");
+  if (t.id === "build") return renderBuild(v);
+  if (t.id === "outreach") return renderOutreach(v);
+  if (t.id === "market") return renderMarket(v);
+  if (t.id === "companies") return renderCompanies(v);
+  if (t.id === "startups") return renderStartups(v);
+  const params = new URLSearchParams({ status: t.status, limit: "400" });
+  if (query) params.set("q", query);
+  if (trackFilter) params.set("track", trackFilter);
+  const jobs = await api(`/api/jobs?${params}`);
+  let head = "";
+  if (t.id === "manual") head = await questionsHtml();
+  if (t.id === "ready") head = `<div class="hint" style="margin-top:14px">Best fit first. <code>resumectl apply run</code> or <code>resumectl hunt</code> works through this list. Fit ≥ ${S.min_fit} qualifies.</div>`;
+  if (t.id === "all" && S.citizenship_blocked) head = `<div class="hint" style="margin-top:14px">${S.citizenship_blocked} job(s) explicitly require citizenship or state no sponsorship. Those are the only hard blocks.</div>`;
+  v.innerHTML = head + toolbar() + (jobs.length ? `<table><thead><tr><th>fit</th><th>role</th><th>status</th><th>links &amp; actions</th></tr></thead><tbody>${jobs.map(jobRow).join("")}</tbody></table>`
+    : `<div class="empty">Nothing here yet.</div>`);
+}
+
+function ruleCard(q) {
+  const single = q.form.length === 1 && q.form[0].type === "choice";
+  const fields = q.form.map((f) => {
+    if (single) return `<div class="qa-opts">${f.options.map((o) => `<button class="btn" data-rule="${esc(f.attr)}" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+    const input = f.type === "choice"
+      ? `<select data-attr="${esc(f.attr)}"><option value="">choose…</option>${f.options.map((o) => `<option>${esc(o)}</option>`).join("")}</select>`
+      : `<input type="text" data-attr="${esc(f.attr)}" placeholder="${esc(f.placeholder || "")}">`;
+    return `<label>${esc(f.label)}${input}</label>`;
+  }).join("");
+  return `<div class="qa rule" data-qid="${esc(q.id)}">
+    <div class="qa-top"><b>${q.jobs}</b><span>${q.jobs === 1 ? "job" : "jobs"} blocked · one rule answers every wording</span></div>
+    <div class="qa-label"><b>${esc(q.label)}</b></div>
+    <ul class="qa-ex">${q.examples.map((e) => `<li>${esc(e.length > 140 ? e.slice(0, 140) + "…" : e)}</li>`).join("")}</ul>
+    <div class="qa-form">${fields}</div>
+    <div class="qa-row"><span>${single ? "" : `<button class="btn primary" data-rulesave>save rule</button>`}</span>
+      <span>${q.jobs ? `<button class="btn dim" data-qskip title="Skip every job these questions block">not for me · skip ${q.jobs}</button>` : ""}</span></div>
+  </div>`;
+}
+
+async function saveRule(values) {
+  try {
+    const r = await post("/api/rules", { values });
+    toast(`rule saved · ${r.requeued} job(s) back in the auto-apply queue`);
+    refresh();
+  } catch (err) { toast("not saved: " + err.message); }
+}
+
+function qaCard(q) {
+  if (q.topic && q.form && q.form.length) return ruleCard(q);
+  const cls = q.upload ? "upload" : (q.jobs ? "" : "stale");
+  const who = q.companies.length ? `asked by ${esc(q.companies.join(", "))}` : "";
+  let input;
+  if (q.upload && /references?/i.test(q.label)) input = `<div class="why">Upload your references document once (PDF/DOCX). It's attached wherever a form asks for references.</div>
+    <label class="btn primary" style="align-self:flex-start">upload references file<input type="file" accept=".pdf,.doc,.docx,.txt" data-refupload hidden></label>`;
+  else if (q.upload) input = `<div class="why">Needs a file or recording, so a typed answer can't satisfy it. Use <b>open pre-filled</b> on those jobs below and attach it yourself.</div>`;
+  else if (q.options.length) input = `<div class="qa-opts">${q.options.map((o) => `<button class="btn" data-qans="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  else input = `<textarea rows="2" class="qa-in" placeholder="Your answer, in your words. It's reused wherever this question comes up."></textarea>`;
+  return `<div class="qa ${cls}" data-qid="${esc(q.id)}">
+    <div class="qa-top"><b>${q.jobs}</b><span>${q.jobs === 1 ? "job" : "jobs"} blocked${who ? " · " + who : ""}</span></div>
+    <div class="qa-label">${esc(q.label)}</div>
+    ${input}
+    ${q.upload ? "" : `<details><summary>also answers future questions containing…</summary><input type="text" class="qa-pat" value="${esc(q.pattern)}"></details>`}
+    <div class="qa-row">
+      <span>${!q.upload && !q.options.length ? `<button class="btn primary" data-qsave>save answer</button>` : ""}</span>
+      <span>${q.jobs ? `<button class="btn dim" data-qskip title="Skip every job this question blocks">not for me · skip ${q.jobs}</button>` : `<button class="btn dim" data-qskip>dismiss</button>`}</span>
+    </div>
+  </div>`;
+}
+
+async function questionsHtml() {
+  const [qs, bad] = await Promise.all([api("/api/questions"), api("/api/contradictions")]);
+  const live = qs.filter((q) => q.jobs), stale = qs.filter((q) => !q.jobs);
+  let h = bad.length ? `<div class="alarm"><b>Your saved answers contradict each other.</b> These are never submitted until you fix them in <code>data/answers.yaml</code>:${
+    bad.map((b) => `<div>· <i>${esc(b.question.slice(0, 120))}</i> → “${esc(b.answer)}”: ${esc(b.why)}</div>`).join("")}</div>` : "";
+  h += `<div class="section-h">Answer once, unblock jobs</div>
+    <div class="hint" style="margin-bottom:12px">Your answer is saved to <code>data/answers.yaml</code> and reused on every future form. Jobs whose blockers are all answered go straight back to auto-apply. Answer truthfully; if a question rules you out, use <b>not for me</b>.</div>`;
+  h += live.length ? `<div class="qa-grid">${live.map(qaCard).join("")}</div>` : `<div class="empty" style="padding:18px">No open questions are blocking jobs right now.</div>`;
+  if (stale.length) h += `<details class="qa-more"><summary>${stale.length} more question(s) from earlier runs (no open job waiting on them)</summary><div class="qa-grid" style="margin-top:10px">${stale.map(qaCard).join("")}</div></details>`;
+  if (S.manual_other.length) h += `<div class="hint" style="margin-top:12px">Other reasons: ${S.manual_other.map((m) => `${esc(m.reason)} (${m.jobs})`).join(" · ")}. For those, click <b>open pre-filled</b>, finish the form (solve the CAPTCHA etc.), submit, then <b>mark applied</b>.</div>`;
+  return h + `<div class="section-h">Jobs waiting on you</div>`;
+}
+
+async function saveAnswer(card, answer) {
+  const pat = card.querySelector(".qa-pat");
+  try {
+    const r = await post("/api/questions/answer", { id: card.dataset.qid, answer, pattern: pat ? pat.value : null });
+    toast(`saved · ${r.requeued} job(s) back in the auto-apply queue`);
+    refresh();
+  } catch (err) { toast("not saved: " + err.message); }
+}
+
+let marketSlug = "";
+const pct = (x) => `${Math.round((x || 0) * 100)}%`;
+
+function skillRow(s, max) {
+  const nice = Math.max(0, s.share - s.must_share);
+  const you = s.status === "evidenced" ? `<span class="mk-you ev">✓ you have it</span>`
+    : s.status === "ask" ? `<span class="mk-you ask" title="${esc(s.why)}">? we'll ask you</span>`
+    : `<span class="mk-you miss" title="${esc(s.why)}">✗ gap${s.jobs_unlocked ? ` · unlocks ${s.jobs_unlocked}` : ""}</span>`;
+  const tip = `${s.name}: in ${pct(s.share)} of jobs · required in ${pct(s.must_share)}${s.status === "evidenced" ? ` · found in: ${s.evidence}` : s.jobs_unlocked ? ` · closing it makes ${s.jobs_unlocked} more jobs a near-full match` : ""}`;
+  return `<div class="mk-row" data-tip="${esc(tip)}"><span class="mk-name">${esc(s.name)}</span>
+    <span class="mk-track"><i style="width:${(s.must_share / max) * 100}%;background:var(--must)"></i>${nice > 0 ? `<i style="width:${(nice / max) * 100}%;background:var(--nice)"></i>` : ""}</span>
+    <span class="mk-num">${pct(s.share)}</span>${you}</div>`;
+}
+
+function sigRows(list, n) {
+  const max = Math.max(...list.map((c) => c.share), 0.01);
+  return list.slice(0, n).map((c) => `<div class="mk-row sig" data-tip="${esc(c.text)}: ${pct(c.share)} of jobs"><span>${esc(c.text)}</span>
+    <span class="mk-track"><i style="width:${(c.share / max) * 100}%;background:var(--must)"></i></span><span class="mk-num">${pct(c.share)}</span></div>`).join("");
+}
+
+function distRows(obj, order) {
+  const tot = Object.values(obj).reduce((a, b) => a + b, 0) || 1;
+  const keys = order.filter((k) => obj[k]).concat(Object.keys(obj).filter((k) => !order.includes(k)));
+  return sigRows(keys.map((k) => ({ text: k, share: obj[k] / tot })), 8);
+}
+
+async function renderMarket(v) {
+  const list = await api("/api/market");
+  if (!list.length) {
+    v.innerHTML = `<div class="empty" style="margin-top:18px">No market profile yet. Run <code>resumectl market build</code>: it reads your scraped job descriptions
+      (a few cents per track on Haiku) and shows what employers ask for, where you stand, and how to close the gaps.</div>`;
+    return;
+  }
+  if (!list.find((m) => m.slug === marketSlug)) marketSlug = list[0].slug;
+  const m = await api(`/api/market/${marketSlug}`);
+  const max = Math.max(...m.skills.map((s) => s.share), 0.01);
+  const asks = m.skills.filter((s) => s.status === "ask");
+  const have = m.skills.filter((s) => s.status === "evidenced").length;
+  v.innerHTML = `
+    <div class="toolbar"><select id="mk-track">${list.map((x) => `<option value="${esc(x.slug)}" ${x.slug === marketSlug ? "selected" : ""}>${esc(x.track)} (${x.jobs_analyzed} jobs)</option>`).join("")}</select>
+      <span class="hint">updated ${fmtDate(m.generated_at)} · refresh with <code>resumectl market build</code></span></div>
+    <div class="mk-head">
+      <div><div class="big">${m.jobs_analyzed}</div><small>jobs analysed</small></div>
+      <div><div class="big">${m.near_full_matches}</div><small>near-full matches today</small></div>
+      <div><div class="big">${have}/${m.skills.length}</div><small>top skills you can prove</small></div>
+      <div>${m.files && m.files.resume ? `<a class="btn primary" target="_blank" href="${esc(m.files.resume)}">base resume for ${esc(m.track)} ↗</a>`
+        : `<span class="hint">No base resume yet: <code>resumectl market resume -t "${esc(m.track)}"</code></span>`}</div>
+    </div>
+    <div class="mk-grid">
+      <div class="mk-card"><h4>What employers ask for</h4>
+        <div class="sub">Share of ${m.jobs_analyzed} ${esc(m.track)} jobs naming each skill. “You have it” only when it literally appears in your Brag Bank.</div>
+        <div class="mk-legend"><span style="--sw:var(--must)">required</span><span style="--sw:var(--nice)">nice to have</span></div>
+        ${m.skills.slice(0, 30).map((s) => skillRow(s, max)).join("")}
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="mk-card"><h4>What strong candidates show</h4><div class="sub">Recurring things these jobs want you to have done.</div>
+          ${m.proof_signals.length ? sigRows(m.proof_signals, 10) : `<div class="hint">Not clustered yet.</div>`}</div>
+        <div class="mk-card"><h4>Years asked for</h4>${distRows(m.years, ["0-1", "2-3", "4-5", "6+", "not stated"])}
+          <h4 style="margin-top:12px">Degree</h4>${distRows(m.degree, ["none", "bachelor", "master", "phd", "not stated"])}</div>
+        ${m.responsibilities.length ? `<div class="mk-card"><h4>What the job is</h4>${sigRows(m.responsibilities, 8)}</div>` : ""}
+      </div>
+    </div>
+    <div class="mk-grid" style="margin-top:16px">
+      <div class="mk-card"><h4>Close the biggest gaps</h4><div class="sub">Small projects that make a gap <i>true</i>. Nothing is added to your resume until you've done it and recorded it.</div>
+        ${m.projects.length ? m.projects.map((p) => `<div class="mk-proj"><b>${esc(p.gap)}</b> · ~${p.hours}h${p.builds_on ? ` · builds on ${esc(p.builds_on)}` : ""}
+          <div>${esc(p.project)}</div><q>Once done: ${esc(p.resume_line_once_done)}</q><div class="why">${esc(p.why_it_convinces)}</div></div>`).join("")
+          : `<div class="hint">No project ideas yet (or no gaps worth one).</div>`}</div>
+      <div class="mk-card"><h4>Have you done these?</h4><div class="sub">Your background suggests you may have used these without writing them down.
+        Run <code>resumectl market ask</code>: your answer goes into your Brag Bank in your own words.</div>
+        ${asks.length ? asks.map((s) => `<div class="mk-row sig" data-tip="${esc(s.why)}"><span>${esc(s.name)}</span><span class="mk-track"><i style="width:${(s.share / max) * 100}%;background:var(--must)"></i></span><span class="mk-num">${pct(s.share)}</span></div>`).join("")
+          : `<div class="hint">Nothing to ask.</div>`}</div>
+    </div>`;
+}
+
+const tipEl = document.createElement("div");
+tipEl.className = "mk-tip";
+document.body.appendChild(tipEl);
+document.addEventListener("mousemove", (e) => {
+  const row = e.target.closest?.("[data-tip]");
+  if (!row) return tipEl.classList.remove("on");
+  tipEl.textContent = row.dataset.tip;
+  tipEl.style.left = Math.min(e.clientX + 14, innerWidth - 340) + "px";
+  tipEl.style.top = e.clientY + 14 + "px";
+  tipEl.classList.add("on");
+});
+
+const ROUND = { pre_seed: "pre-seed", seed: "seed", series_a: "Series A", undisclosed: "raise" };
+function money(n) { return !n ? "" : n >= 1e6 ? `$${(n / 1e6).toFixed(n % 1e6 ? 1 : 0)}M` : `$${Math.round(n / 1e3)}K`; }
+function httpLink(url, label, cls) { return url && /^https?:/.test(url) ? `<a class="${cls || ""}" target="_blank" rel="noopener" href="${esc(url)}">${label}</a>` : ""; }
+function startupCard(s) {
+  const src = (s.sources || []).map((x) => httpLink(x.url, esc(x.kind)) || esc(x.kind)).join(" · ");
+  const ppl = (s.people || []).map((p) => `<div class="meta">· <b>${esc(p.name)}</b> ${esc(p.title || "")} <span class="chip">${esc(p.kind || "")}</span>
+      ${httpLink(p.linkedin_url, "LinkedIn ↗")}
+      ${(p.emails || []).map((e) => `<code title="${esc(e.how)}">${esc(e.address)}</code> <span class="meta">${esc(e.how)}</span>`).join(" ")}</div>`).join("");
+  const drafts = (s.drafts || []).map((o) => `<div class="oc"><div class="who"><div><b>to ${esc(o.name)}</b> <span class="meta">${esc(o.to_email || "no email")}</span></div>
+      <span class="chip">${o.gmail_draft_id ? "✓ in Gmail drafts" : "saved here"} · ${esc(o.status)}</span></div>
+      <div class="subj">${esc(o.subject)}</div><pre>${esc(o.body)}</pre><div class="links">
+      ${o.gmail_draft_id ? `<a class="btn primary" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/#drafts">open Gmail drafts ↗</a>` : ""}
+      <button class="btn" data-copy="${esc(o.subject + "\n\n" + o.body)}">copy</button>
+      ${o.to_email ? `<a class="btn" href="mailto:${esc(o.to_email)}?subject=${encodeURIComponent(o.subject)}&body=${encodeURIComponent(o.body)}">open in mail</a>` : ""}
+      <button class="btn ok" data-soid="${o.id}" data-sost="sent">mark sent</button>
+      <button class="btn dim" data-soid="${o.id}" data-sost="replied">they replied</button></div></div>`).join("");
+  return `<div class="card" style="margin:12px 0;padding:14px">
+    <div class="who"><div><b style="font-size:16px">${esc(s.name)}</b> ${httpLink(s.website, esc(s.domain || s.website), "meta")}</div>
+      <div><span class="chip">${esc(ROUND[s.round] || s.round || "")} ${money(s.amount_usd)}</span> ${s.fit_score ? `<span class="chip" title="ScaleDown fit judge">fit ${s.fit_score}</span>` : ""} <span class="chip">${esc(s.status)}</span></div></div>
+    <div class="meta">${[esc(s.announced_at || ""), esc(s.location || ""), s.investors && s.investors.length ? esc(s.investors.slice(0, 3).join(", ")) : "", src ? "source: " + src : ""].filter(Boolean).join(" · ")}</div>
+    ${s.building ? `<div style="margin:6px 0">${esc(s.building)}</div>` : ""}
+    ${s.hiring_roles && s.hiring_roles.length ? `<div class="meta">hiring: ${esc(s.hiring_roles.slice(0, 5).join(", "))}</div>` : ""}
+    ${s.tech && s.tech.length ? `<div class="meta">tech: ${esc(s.tech.slice(0, 10).join(", "))}</div>` : ""}
+    ${ppl}${drafts}
+    <div class="links" style="margin-top:6px"><button class="btn dim" data-sid="${s.id}" data-sst="skipped">skip</button>
+      <button class="btn dim" data-sid="${s.id}" data-sst="do_not_contact">don't contact</button></div></div>`;
+}
+async function renderStartups(v) {
+  const rows = (await api("/api/startups")).filter((s) => !query || (s.name + " " + (s.building || "")).toLowerCase().includes(query.toLowerCase()));
+  const counts = rows.reduce((a, s) => ((a[s.status] = (a[s.status] || 0) + 1), a), {});
+  v.innerHTML = `<div class="hint" style="margin-top:14px">Recently funded companies, read by ScaleDown. <code>resumectl startups run</code> finds,
+    enriches and drafts. Drafts go to your Gmail; nothing is sent until you press send. ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(" · ")}</div>`
+    + `<div class="toolbar"><input id="q" placeholder="filter company or what they build" value="${esc(query)}"></div>`
+    + (rows.length ? rows.slice(0, 200).map(startupCard).join("") : `<div class="empty">No startups yet. Run <code>resumectl startups find</code>.</div>`);
+}
+
+async function renderCompanies(v) {
+  const rows = (await api("/api/companies")).filter((c) => !query || (c.name + " " + c.token).toLowerCase().includes(query.toLowerCase()));
+  v.innerHTML = toolbar() + `<table><thead><tr><th>company</th><th>board</th><th>open jobs</th><th>queued</th><th>needs you</th><th>applied</th></tr></thead><tbody>${
+    rows.slice(0, 800).map((c) => `<tr><td class="co">${esc(c.name)}</td><td class="meta">${esc(c.ats)}:${esc(c.token)}${c.status === "dead" ? " · gone" : ""}</td>
+      <td>${c.job_count ?? "–"}</td><td>${c.ready || ""}</td><td>${c.manual || ""}</td><td>${c.applied ? `<span class="chip c-submitted">${c.applied}</span>` : ""}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function followCard(o) {
+  const to = o.email_guesses.length ? o.email_guesses[0] : "";
+  const mail = to ? `mailto:${to}?subject=${encodeURIComponent(o.follow_subject)}&body=${encodeURIComponent(o.follow_body)}` : "";
+  return `<div class="oc">
+    <div class="who"><div><b>${esc(o.name)}</b> <span class="meta">${esc(o.contact_title || "")}</span></div><span class="chip">sent ${fmtDate(o.sent_at || o.updated_at)}</span></div>
+    <div class="meta">${esc(o.company_name)} · ${esc(o.job_title || "")}</div>
+    <div class="subj">${esc(o.follow_subject)}</div><pre>${esc(o.follow_body)}</pre>
+    <div class="links">
+      ${o.linkedin_url && /^https?:/.test(o.linkedin_url) ? `<a class="btn primary" target="_blank" rel="noopener" href="${esc(o.linkedin_url)}">LinkedIn ↗</a>` : ""}
+      <button class="btn" data-copy="${esc(o.follow_subject + "\n\n" + o.follow_body)}">copy follow-up</button>
+      ${mail ? `<a class="btn" href="${esc(mail)}">open in mail</a>` : ""}
+      <button class="btn ok" data-oid="${o.id}" data-ost="followed_up">mark followed up</button>
+      <button class="btn dim" data-oid="${o.id}" data-ost="replied">they replied</button>
+    </div></div>`;
+}
+
+async function renderOutreach(v) {
+  const [all, today] = await Promise.all([api("/api/outreach"), api("/api/outreach/today")]);
+  const rows = all.filter((o) => !query || `${o.company_name} ${o.name} ${o.job_title}`.toLowerCase().includes(query.toLowerCase()));
+  if (!rows.length) { v.innerHTML = toolbar() + `<div class="empty">No drafts yet. Run <code>resumectl outreach</code>. <code>hunt</code> also runs it after applying.</div>`; return; }
+  const todayIds = new Set(today.send.map((o) => o.id));
+  const head = `<div class="out-sec"><h3>Send today · ${today.send.length}</h3><span class="hint">${today.drafted_total} drafted in all. Applied jobs first, then best fit. A referral or a reply from a real person is the single biggest lift to interview odds.</span></div>
+    ${today.send.length ? `<div class="out-grid">${today.send.map(outCard).join("")}</div>` : `<div class="empty" style="padding:16px">All caught up.</div>`}
+    <div class="out-sec"><h3>Follow up · ${today.follow.length}</h3><span class="hint">Sent 5+ days ago, no reply yet. One short nudge, then let it go.</span></div>
+    ${today.follow.length ? `<div class="out-grid">${today.follow.map(followCard).join("")}</div>` : `<div class="empty" style="padding:16px">Nothing to follow up yet.</div>`}
+    <div class="out-sec"><h3>Everything else</h3></div>`;
+  v.innerHTML = toolbar(`<span class="hint">Nothing is sent for you. Copy, send from your own email or LinkedIn, then mark it.</span>`) + head +
+    `<div class="out-grid">${rows.filter((o) => !todayIds.has(o.id)).map(outCard).join("")}</div>`;
+}
+
+function outCard(o) {
+  {
+    const mail = o.email_guesses.length ? `mailto:${o.email_guesses[0]}?subject=${encodeURIComponent(o.subject || "")}&body=${encodeURIComponent(o.email_body || "")}` : "";
+    return `<div class="oc ${o.status !== "drafted" ? "sent" : ""}">
+      <div class="who"><div><b>${esc(o.name)}</b> <span class="meta">${esc(o.contact_title || "")}</span></div><span class="chip">${esc(o.kind)}</span></div>
+      <div class="meta">${esc(o.company_name)} · ${esc(o.job_title || "")}${o.job_status === "submitted" ? " · applied" : ""}</div>
+      ${o.email_guesses.length ? `<div class="guess"><em>unverified guesses:</em> ${o.email_guesses.map(esc).join(" · ")}</div>` : ""}
+      <div class="subj">${esc(o.subject || "")}</div><pre>${esc(o.email_body || "")}</pre>
+      <div class="note"><b>LinkedIn note:</b> ${esc(o.linkedin_note || "")}</div>
+      <div class="links">
+        ${o.linkedin_url && /^https?:/.test(o.linkedin_url) ? `<a class="btn primary" target="_blank" rel="noopener" href="${esc(o.linkedin_url)}">LinkedIn ↗</a>` : ""}
+        <button class="btn" data-copy="${esc(o.linkedin_note || "")}">copy note</button>
+        <button class="btn" data-copy="${esc((o.subject ? o.subject + "\n\n" : "") + (o.email_body || ""))}">copy email</button>
+        ${mail ? `<a class="btn" href="${esc(mail)}">open in mail</a>` : ""}
+        <button class="btn ok" data-oid="${o.id}" data-ost="sent">mark sent</button>
+        <button class="btn dim" data-oid="${o.id}" data-ost="replied">replied</button>
+        <button class="btn dim" data-oid="${o.id}" data-ost="skipped">skip</button>
+        ${o.job_url ? `<a class="btn dim" target="_blank" rel="noopener" href="${esc(safeUrl(o.job_url))}">posting ↗</a>` : ""}
+      </div><div class="meta">status: ${esc(o.status)}</div></div>`;
+  }
+}
+
+async function refresh(full = true) {
+  try {
+    S = await api("/api/summary");
+    if (window.__ui && S.ui && S.ui !== window.__ui) return location.reload();  // the dashboard was updated
+    window.__ui = window.__ui || S.ui;
+    renderBoard(); renderFunnel(); renderTabs();
+    if (full && (tab !== "build" || !$("#view .st"))) await renderView();  // the build tab manages itself (never wipe an edit)
+    $("#dot").classList.remove("stale");
+    $("#updated").textContent = "live · " + new Date().toLocaleTimeString();
+  } catch (e) {
+    $("#dot").classList.add("stale");
+    $("#updated").textContent = "disconnected: is `resumectl dashboard` still running?";
+  }
+}
+
+document.addEventListener("click", async (e) => {
+  const tb = e.target.closest("[data-tab]");
+  if (tb) { tab = tb.dataset.tab; location.hash = tab; renderTabs(); return renderView(); }
+  const act = e.target.closest("[data-act]");
+  if (act) {
+    try { await post(`/api/jobs/${encodeURIComponent(act.dataset.key)}/status`, { status: act.dataset.act }); toast(`marked ${act.dataset.act}`); refresh(); }
+    catch (err) { toast("failed: " + err.message); }
+    return;
+  }
+  const op = e.target.closest("[data-open]");
+  if (op) {
+    try { await post(`/api/jobs/${encodeURIComponent(op.dataset.open)}/open`, {}); toast("opening a browser window… finish there, then click mark applied"); }
+    catch (err) { toast("failed: " + err.message); }
+    return;
+  }
+  const rb = e.target.closest("[data-rule]");
+  if (rb) return saveRule({ [rb.dataset.rule]: rb.dataset.val });
+  if (e.target.closest("[data-rulesave]")) {
+    const card = e.target.closest(".qa"), values = {};
+    card.querySelectorAll("[data-attr]").forEach((el) => { if (el.value.trim()) values[el.dataset.attr] = el.value.trim(); });
+    if (!Object.keys(values).length) return toast("fill in at least one field");
+    return saveRule(values);
+  }
+  const qa = e.target.closest("[data-qans]");
+  if (qa) return saveAnswer(qa.closest(".qa"), qa.dataset.qans);
+  if (e.target.closest("[data-qsave]")) {
+    const card = e.target.closest(".qa"), v = card.querySelector(".qa-in").value.trim();
+    if (!v) return toast("type an answer first");
+    return saveAnswer(card, v);
+  }
+  if (e.target.closest("[data-qskip]")) {
+    try { const r = await post("/api/questions/skip", { id: e.target.closest(".qa").dataset.qid }); toast(`skipped ${r.skipped} job(s)`); refresh(); }
+    catch (err) { toast("failed: " + err.message); }
+    return;
+  }
+  const oc = e.target.closest("[data-oid]");
+  if (oc) {
+    try { await post(`/api/outreach/${oc.dataset.oid}/status`, { status: oc.dataset.ost }); toast(`marked ${oc.dataset.ost}`); refresh(); }
+    catch (err) { toast("failed: " + err.message); }
+    return;
+  }
+  const sc = e.target.closest("[data-sid]");
+  if (sc) {
+    try { await post(`/api/startups/${sc.dataset.sid}/status`, { status: sc.dataset.sst }); toast(`marked ${sc.dataset.sst}`); refresh(); }
+    catch (err) { toast("failed: " + err.message); }
+    return;
+  }
+  const so = e.target.closest("[data-soid]");
+  if (so) {
+    try { await post(`/api/startups/outreach/${so.dataset.soid}/status`, { status: so.dataset.sost }); toast(`marked ${so.dataset.sost}`); refresh(); }
+    catch (err) { toast("failed: " + err.message); }
+    return;
+  }
+  const cp = e.target.closest("[data-copy]");
+  if (cp) { await navigator.clipboard.writeText(cp.dataset.copy); toast("copied"); }
+});
+let qTimer;
+document.addEventListener("input", (e) => {
+  if (e.target.id === "q") { clearTimeout(qTimer); qTimer = setTimeout(() => { query = e.target.value; renderView().then(() => { const q = $("#q"); q.focus(); q.setSelectionRange(query.length, query.length); }); }, 250); }
+});
+document.addEventListener("change", async (e) => {
+  if (e.target.id === "mk-track") { marketSlug = e.target.value; return renderView(); }
+  if (e.target.matches("[data-refupload]")) {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const r = await api(`/api/files/references?name=${encodeURIComponent(f.name)}`, { method: "POST", headers: { "X-Resumectl": "1", "Content-Type": "application/octet-stream" }, body: f });
+      toast(`references saved · ${r.cleared} question(s) cleared · ${r.requeued} job(s) back in auto-apply`); refresh();
+    } catch (err) { toast("upload failed: " + err.message); }
+    return;
+  } if (e.target.id === "track") { trackFilter = e.target.value; renderView(); } });
+
+// ---------------------------------------------------------------- build tab: a resume for any job, previewed in place
+const B = { mode: "paste", dir: localStorage.getItem("st-dir") || null, poll: null, cfg: null, jobs: [] };
+const MODES = [["paste", "Paste JD"], ["url", "Link"], ["scraped", "My jobs"], ["title", "Title only"]];
+
+async function renderBuild(v) {
+  B.cfg = await api("/api/studio");
+  const c = B.cfg;
+  v.innerHTML = `<div class="st">
+    <div class="st-form card">
+      ${c.has_profile ? "" : `<div class="st-warn">No profile yet: run <code>resumectl init</code> and <code>resumectl ingest</code> first.</div>`}
+      <div class="seg">${MODES.map(([m, l]) => `<button data-stmode="${m}" class="${m === B.mode ? "on" : ""}">${l}</button>`).join("")}</div>
+      <div id="st-input"></div>
+      <div class="st-row">
+        <label>Job title<input type="text" id="st-title" placeholder="${B.mode === "title" ? "required" : "optional: auto-detected"}"></label>
+        <label>Company<input type="text" id="st-company" placeholder="optional"></label>
+      </div>
+      <label>Hype <div class="st-hype"><input type="range" id="st-hype" min="1" max="5" value="${c.hype}"><b id="st-hype-n">${c.hype}</b></div>
+        <span class="st-guide" id="st-hype-g">${esc(c.hype_guide[c.hype])}</span></label>
+      <div class="st-row">
+        <label>Model<select id="st-model"><option value="sonnet">Sonnet (best)</option><option value="haiku">Haiku (cheaper)</option></select></label>
+        <label>Pages<select id="st-pages"><option value="1">1 page</option><option value="2">2 pages</option></select></label>
+      </div>
+      <label class="st-check"><input type="checkbox" id="st-dry"> Dry run: offline demo model, free</label>
+      <label class="st-check" title="Normally it only asks when your profile doesn't cover the job"><input type="checkbox" id="st-talk"> Talk to me first about relevant experience</label>
+      <span class="hint" id="st-est"></span>
+      <button class="st-go" id="st-go">Build resume</button>
+      <div class="st-log" id="st-log" hidden></div>
+      <div><h3 style="margin:6px 0">Recent builds</h3><div class="st-recent" id="st-recent"></div></div>
+    </div>
+    <div id="st-preview"></div>
+  </div>`;
+  renderModeInput(); renderRecent(); updateEstimate();
+  if (c.running) { $("#st-preview").innerHTML = ""; return pollJob(c.running); }
+  if (B.dir && c.builds.some((b) => b.dir === B.dir)) loadPreview(B.dir);
+  else { B.dir = null; $("#st-preview").innerHTML = `<div class="empty">Give it a job on the left, then hit <b>Build resume</b>.<br><br>It analyzes the role, writes a resume from your Brag Bank (real facts only), fits it to the page, and shows it here so you can edit any bullet.</div>`; }
+}
+
+function renderModeInput() {
+  const el = $("#st-input");
+  if (B.mode === "paste") el.innerHTML = `<label>Job description<textarea id="st-jd" placeholder="Paste the whole posting: responsibilities, requirements, everything."></textarea></label>`;
+  if (B.mode === "url") el.innerHTML = `<label>Posting link<input type="url" id="st-url" placeholder="https://jobs.lever.co/…  or any careers page"></label>
+    <span class="hint">Greenhouse, Lever, Ashby &amp; most career sites work. LinkedIn/Indeed aren't fetched: paste those.</span>`;
+  if (B.mode === "scraped") { el.innerHTML = `<label>Find one of your jobs<input type="search" id="st-jobq" placeholder="company or title…"></label>
+    <select id="st-job" size="7"></select>`; loadJobs(""); }
+  if (B.mode === "title") el.innerHTML = `<span class="hint">Builds from the title alone (plus company if given). Best when you don't have a posting yet.</span>`;
+  const t = $("#st-title"); if (t) t.placeholder = B.mode === "title" ? "required" : "optional: auto-detected";
+}
+
+async function loadJobs(q) {
+  const rows = await api(`/api/jobs?limit=60${q ? "&q=" + encodeURIComponent(q) : ""}`);
+  const sel = $("#st-job"); if (!sel) return;
+  sel.innerHTML = rows.map((j) => `<option value="${esc(j.key)}">${esc(j.company)} · ${esc(j.title)}${j.fit != null ? ` (${j.fit})` : ""}</option>`).join("")
+    || `<option disabled>no matches</option>`;
+}
+
+function renderRecent() {
+  const el = $("#st-recent"); if (!el) return;
+  el.innerHTML = B.cfg.builds.length ? B.cfg.builds.slice(0, 40).map((b) => `<button data-stdir="${esc(b.dir)}" class="${b.dir === B.dir ? "on" : ""}">
+    ${esc(b.title)}${b.company ? ` · ${esc(b.company)}` : ""}<small>${esc(b.created.replace("T", " ").slice(0, 16))}${b.dry_run ? " · dry run" : " · " + esc(b.model)}</small></button>`).join("")
+    : `<span class="hint">None yet.</span>`;
+}
+
+async function updateEstimate() {
+  const el = $("#st-est"); if (!el) return;
+  if ($("#st-dry").checked) { el.textContent = "Cost: $0 (offline demo model: placeholder bullets, for trying the page)"; return; }
+  try { const e = await api(`/api/studio/estimate?model=${$("#st-model").value}`); el.textContent = `Estimated cost: ~$${e.usd.toFixed(2)} per build (${e.basis})`; } catch { el.textContent = ""; }
+}
+
+function logLines(j) {
+  return j.log.map((l) => esc(l)).join("\n") + (j.error ? `\n<span class="err">${esc(j.error)}</span>` : "");
+}
+
+function pollJob(id) {
+  clearInterval(B.poll);
+  const go = $("#st-go"), log = $("#st-log");
+  if (go) { go.disabled = true; go.textContent = "Building…"; }
+  const tick = async () => {
+    let j;
+    try { j = await api(`/api/studio/job/${id}`); } catch { clearInterval(B.poll); return; }
+    const lg = $("#st-log"); if (lg) { lg.hidden = false; lg.innerHTML = logLines(j); lg.scrollTop = lg.scrollHeight; }
+    if (j.status === "interview") {
+      clearInterval(B.poll);
+      const g = $("#st-go"); if (g) { g.disabled = false; g.textContent = "Build resume"; }
+      return renderInterview(j);
+    }
+    if (j.status === "done" || j.status === "error") {
+      clearInterval(B.poll);
+      const g = $("#st-go"); if (g) { g.disabled = false; g.textContent = "Build resume"; }
+      if (j.status === "done") { toast("resume ready"); B.cfg = await api("/api/studio"); renderRecent(); loadPreview(j.dir); }
+      else toast("build failed");
+    }
+  };
+  tick(); B.poll = setInterval(tick, 1500);
+}
+
+async function startBuild() {
+  const body = { mode: B.mode, title: $("#st-title").value, company: $("#st-company").value, hype: +$("#st-hype").value,
+    model: $("#st-model").value, pages: +$("#st-pages").value, dry_run: $("#st-dry").checked, interview: $("#st-talk").checked };
+  if (B.mode === "paste") body.jd = $("#st-jd").value;
+  if (B.mode === "url") body.url = $("#st-url").value;
+  if (B.mode === "scraped") body.job_key = $("#st-job").value;
+  try { const j = await post("/api/studio/start", body); pollJob(j.id); }
+  catch (err) { toast(err.message); const lg = $("#st-log"); lg.hidden = false; lg.innerHTML = `<span class="err">${esc(err.message)}</span>`; }
+}
+
+async function loadPreview(dir, data) {
+  B.dir = dir; localStorage.setItem("st-dir", dir);
+  renderRecent();
+  const el = $("#st-preview"); if (!el) return;
+  try { data = data || await api(`/api/studio/build?dir=${encodeURIComponent(dir)}`); }
+  catch (err) { el.innerHTML = `<div class="empty">Couldn't load that build: ${esc(err.message)}</div>`; return; }
+  const m = data.meta, f = data.files, a = data.audit || {};
+  const stretch = data.sections.flatMap((s) => s.bullets).filter((b) => b.is_stretch).length;
+  el.innerHTML = `<div class="st-head"><div><h2>${esc(m.title || data.dir)}</h2>
+      <div class="meta">${m.company ? esc(m.company) + " · " : ""}${m.dry_run ? "dry run (demo text)" : esc(m.model)} · hype ${m.hype} · ${m.pages} page target${m.edits ? ` · ${m.edits} edit(s)` : ""}</div></div>
+      <div class="links">${f.resume ? `<a class="btn primary" target="_blank" href="${esc(f.resume)}">open PDF ↗</a>` : ""}
+        ${f.docx ? `<a class="btn" href="${esc(f.docx)}" download>DOCX</a>` : ""}
+        ${f.cheat_sheet ? `<a class="btn" target="_blank" href="${esc(f.cheat_sheet)}">interview cheat sheet</a>` : ""}
+        ${m.url ? `<a class="btn dim" target="_blank" rel="noopener" href="${esc(safeUrl(m.url))}">posting ↗</a>` : ""}</div></div>
+    ${data.warning ? `<div class="st-warn">${esc(data.warning)}</div>` : ""}
+    ${stretch ? `<div class="st-warn">${stretch} bullet(s) are flagged <b>stretch</b> (yellow). Make sure you can defend each in an interview: tone down, rewrite, or delete.</div>` : ""}
+    <div class="st-audit"><span>pages <b style="color:var(--ink)">${a.pages ?? "?"}</b></span>
+      ${a.coverage ? `<span>keywords <b style="color:var(--ink)">${esc(a.coverage)}</b></span>` : ""}
+      ${(a.errors || []).map((e) => `<span style="color:var(--stop)">✗ ${esc(e)}</span>`).join("")}
+      ${(a.matched || []).length || (a.missing || []).length ? `<div style="width:100%">${(a.matched || []).map((k) => `<span class="kw hit">✓ ${esc(k)}</span>`).join("")}${(a.missing || []).map((k) => `<span class="kw miss" title="Not on the resume. Only add it if it's genuinely in your experience.">– ${esc(k)}</span>`).join("")}</div>` : ""}
+    </div>
+    <div class="st-pane">
+      <div>${f.resume ? `<iframe class="st-pdf" title="resume preview" src="${esc(f.resume)}?v=${data.version}#view=FitH"></iframe>` : `<div class="empty">No PDF was rendered.</div>`}</div>
+      <div id="st-edit">${toolsHtml(data)}${data.sections.map(secHtml).join("")}</div>
+    </div>`;
+  const em = $("#st-emsgs"); if (em) em.scrollTop = em.scrollHeight;
+}
+
+function toolsHtml(data) {
+  const L = data.layout || {}, chat = data.chat || [];
+  const msg = (m) => `<div class="st-msg ${m.role === "user" ? "me" : "ai"}">${esc(m.text)}${(m.applied || []).length || (m.refused || []).length
+    ? `<ul>${(m.applied || []).map((a) => `<li class="ok">${esc(a)}</li>`).join("")}${(m.refused || []).map((a) => `<li class="no">not done: ${esc(a)}</li>`).join("")}</ul>` : ""}</div>`;
+  const opts = ["auto", ...Object.keys(L.choices || {})].map((k) => `<option value="${k}" ${(L.auto ? "auto" : L.name) === k ? "selected" : ""}>${k === "auto" ? `Auto: fill the page (now ${esc(L.name || "standard")})` : esc(L.choices[k])}</option>`).join("");
+  const skills = (data.skills || []).map((c) => `<div><b style="font-size:12px">${esc(c.name)}</b><div class="st-chips">${c.items.map((x) =>
+    `<span class="st-chip">${esc(x)}<button data-stskill="remove" data-skill="${esc(x)}" title="Take it off this resume">×</button></span>`).join("")}</div></div>`).join("");
+  const sug = (data.suggestions || []).map((x) => `<span class="st-chip sug" title="${esc(x.why)}"><button class="add" data-stskill="add" data-skill="${esc(x.skill)}" title="I have this: add it (and save it to my skills)">+ ${esc(x.skill)}</button><button data-stskill="dismiss" data-skill="${esc(x.skill)}" title="I don't have this: hide it">×</button></span>`).join("");
+  return `<div class="st-tools">
+    <div class="card st-ask"><h5>Ask for changes</h5>
+      ${chat.length ? `<div class="st-msgs" id="st-emsgs">${chat.map(msg).join("")}</div>` : `<div class="hint" style="margin-bottom:8px">e.g. "make the bullets shorter", "drop the summary", "put Cousin's Bar first", "add that I trained 2 new barbacks", "use a compact layout". Facts you tell me here are kept in your Brag Bank.</div>`}
+      <div class="st-say"><textarea id="st-ask" placeholder="What should change? (Enter to send)"></textarea><button class="btn primary" id="st-asksend" style="align-self:end;padding:8px 14px">send</button></div></div>
+    <div class="card"><h5>Layout</h5><div class="st-lay"><select id="st-layout">${opts}</select>
+      ${L.fill_pct != null ? `<span class="st-fillbar" title="how much of the last page is used"><i style="width:${Math.min(100, L.fill_pct)}%"></i></span><span class="meta">${L.fill_pct}% of the page used</span>` : ""}
+      <button class="btn" id="st-refill" title="Look again for unused facts and role skills to fill the space">fill the space</button></div></div>
+    <div class="card"><h5>Skills on this resume</h5>${skills || `<div class="hint">No skills section yet.</div>`}
+      ${sug ? `<h5 style="margin-top:10px">Employers hiring for this look for</h5><div class="hint" style="margin-bottom:4px">Click <b>+</b> only for the ones you actually have: it goes on the resume and into your saved skills. × hides it.</div><div class="st-chips">${sug}</div>` : ""}
+      <div class="st-addskill"><input id="st-newskill" placeholder="add a skill you have…"><button class="btn" id="st-addskill">add</button></div></div>
+  </div>`;
+}
+
+async function studioAct(path, body, busyEl, done) {
+  busyEl?.classList.add("st-busy");
+  try { const d = await post(path, { dir: B.dir, ...body }); await loadPreview(B.dir, d); toast(d.warning ? "updated · see the warning" : (done || "PDF updated")); const m = $("#st-emsgs"); if (m) m.scrollTop = m.scrollHeight; return d; }
+  catch (err) { busyEl?.classList.remove("st-busy"); toast(err.message); }
+}
+
+async function sendAsk() {
+  const ta = $("#st-ask"), text = ta.value.trim(); if (!text) return;
+  const box = ta.closest(".st-ask"), list = $("#st-emsgs");
+  if (list) list.insertAdjacentHTML("beforeend", `<div class="st-msg me">${esc(text)}</div><div class="st-msg ai thinking">working on it…</div>`);
+  toast("working on it…");
+  const d = await studioAct("/api/studio/ask", { message: text }, box, "done");
+  if (!d) ta.value = text;
+}
+
+function secHtml(s) {
+  return `<div class="st-sec"><h4>${esc(s.title)} · ${esc(s.organization)}<span>${esc(s.dates)}</span></h4>${s.bullets.map(bulletHtml).join("")}</div>`;
+}
+
+function bulletHtml(b) {
+  const n = b.text.length, off = n < 65 || n > 185;
+  return `<div class="st-b ${b.is_stretch ? "stretch" : ""} ${b.problems.length ? "bad" : ""}" data-path="${esc(b.path)}">
+    <textarea data-orig="${esc(b.text)}">${esc(b.text)}</textarea>
+    ${b.is_stretch ? `<div class="flag">⚠ stretch${b.stretch_reason ? ": " + esc(b.stretch_reason) : ""}</div>` : ""}
+    ${b.problems.map((p) => `<div class="prob">✗ ${esc(p)}</div>`).join("")}
+    <details><summary>source fact${b.defense ? " &amp; interview defense" : ""}</summary><div>“${esc(b.source_quote)}”</div>${b.defense ? `<div style="margin-top:4px">Defense: ${esc(b.defense)}</div>` : ""}</details>
+    <div class="bar"><span class="cnt ${off ? "off" : ""}">${n} / 65–185</span>
+      <button class="btn primary" data-stsave hidden>save</button>
+      <button class="btn" data-stregen="tone_down" title="Rewrite one hype level lower, every claim defensible">tone down</button>
+      <button class="btn" data-stregen="punchier" title="Same facts, lead with the outcome">punchier</button>
+      <button class="btn dim" data-stdel>delete</button></div>
+    <div class="bar"><input class="dir" placeholder="or tell it how to rewrite (e.g. mention Kafka)…"><button class="btn" data-stregen="custom">rewrite</button></div>
+  </div>`;
+}
+
+async function bulletAction(card, path, body) {
+  card.classList.add("busy");
+  try { const d = await post(path, { dir: B.dir, path: card.dataset.path, ...body }); await loadPreview(B.dir, d); toast(d.warning ? "saved · over the page target" : "saved · PDF updated"); }
+  catch (err) { card.classList.remove("busy"); toast(err.message); const p = document.createElement("div"); p.className = "prob"; p.textContent = "✗ " + err.message; card.querySelector(".bar").before(p); }
+}
+
+document.addEventListener("click", async (e) => {
+  if (tab !== "build") return;
+  const md = e.target.closest("[data-stmode]");
+  if (md) { B.mode = md.dataset.stmode; document.querySelectorAll("[data-stmode]").forEach((b) => b.classList.toggle("on", b === md)); return renderModeInput(); }
+  if (e.target.id === "st-go") return startBuild();
+  const rd = e.target.closest("[data-stdir]");
+  if (rd) return loadPreview(rd.dataset.stdir);
+  if (e.target.id === "st-asksend") return sendAsk();
+  if (e.target.id === "st-refill") { toast("looking for more to add…"); return studioAct("/api/studio/fill", {}, e.target.closest(".st-tools")); }
+  if (e.target.id === "st-addskill") { const v = $("#st-newskill").value.trim(); if (!v) return toast("type a skill first"); return studioAct("/api/studio/skill", { skill: v, action: "add" }, e.target.closest(".card"), "skill added · saved to your skills"); }
+  const sk = e.target.closest("[data-stskill]");
+  if (sk) return studioAct("/api/studio/skill", { skill: sk.dataset.skill, action: sk.dataset.stskill }, sk.closest(".card"),
+    sk.dataset.stskill === "add" ? "skill added · saved to your skills" : sk.dataset.stskill === "remove" ? "skill removed" : "hidden");
+  const card = e.target.closest(".st-b");
+  if (!card) return;
+  if (e.target.closest("[data-stsave]")) return bulletAction(card, "/api/studio/bullet", { text: card.querySelector("textarea").value });
+  if (e.target.closest("[data-stdel]")) return bulletAction(card, "/api/studio/delete", {});
+  const rg = e.target.closest("[data-stregen]");
+  if (rg) {
+    const direction = rg.dataset.stregen === "custom" ? card.querySelector(".dir").value.trim() : rg.dataset.stregen;
+    if (!direction) return toast("type how to rewrite it first");
+    toast("rewriting…");
+    return bulletAction(card, "/api/studio/regenerate", { direction });
+  }
+});
+let stJobTimer;
+document.addEventListener("input", (e) => {
+  if (tab !== "build") return;
+  if (e.target.id === "st-hype") { $("#st-hype-n").textContent = e.target.value; $("#st-hype-g").textContent = B.cfg.hype_guide[e.target.value]; }
+  if (e.target.id === "st-jobq") { clearTimeout(stJobTimer); stJobTimer = setTimeout(() => loadJobs(e.target.value), 250); }
+  const ta = e.target.closest(".st-b textarea");
+  if (ta) {
+    const card = ta.closest(".st-b"), n = ta.value.trim().length, cnt = card.querySelector(".cnt");
+    cnt.textContent = `${n} / 65–185`; cnt.classList.toggle("off", n < 65 || n > 185);
+    card.querySelector("[data-stsave]").hidden = ta.value === ta.dataset.orig;
+  }
+});
+document.addEventListener("change", (e) => {
+  if (tab === "build" && (e.target.id === "st-model" || e.target.id === "st-dry")) updateEstimate();
+  if (tab === "build" && e.target.id === "st-layout") studioAct("/api/studio/layout", { layout: e.target.value }, e.target.closest(".card"), "layout changed");
+});
+
+// ---------------------------------------------------------------- the interview: tell it what experience fits this job
+function renderInterview(j) {
+  B.iv = j;
+  const el = $("#st-preview"); if (!el) return;
+  const cov = j.coverage || {};
+  el.innerHTML = `<div class="st-head"><div><h2>Let's talk: ${esc(j.title || "this role")}</h2>
+      <div class="meta">${j.company ? esc(j.company) + " · " : ""}your profile covers this role ${cov.score ?? "?"}/100${(cov.missing || []).length ? " · it looks for: " + cov.missing.map(esc).join(", ") : ""}</div></div></div>
+    <div class="hint" style="margin:10px 0">Answer in your own words. Only things you actually did go on the resume, so "no" is a fine answer. What you say is saved to your Brag Bank (after you confirm below), so next time a job like this won't need the chat.</div>
+    <div class="st-chat card">
+      <div class="st-msgs" id="st-msgs">${j.chat.map((m) => `<div class="st-msg ${m.role === "user" ? "me" : "ai"}">${esc(m.text)}</div>`).join("")}</div>
+      <div class="st-say"><textarea id="st-answer" placeholder="${j.interview_done ? "Anything else? Or review below and build." : "Type your answer… (Enter to send, Shift+Enter for a new line)"}"></textarea>
+        <button class="btn primary" id="st-send" style="align-self:end;padding:8px 14px">send</button></div>
+    </div>
+    <h3 style="margin:18px 0 8px">Experience to add ${j.entries.length ? `<span class="hint">(${j.entries.length})</span>` : ""}</h3>
+    <div class="st-ents" id="st-ents">${j.entries.length ? j.entries.map(entHtml).join("") : `<div class="hint">Nothing yet. As you answer, the jobs and experience you describe show up here for you to check.</div>`}</div>
+    <div class="links" style="margin-top:14px">
+      <button class="btn primary" id="st-continue" style="padding:9px 16px;font-size:13px">${j.entries.length ? "save checked to Brag Bank &amp; build resume" : "build with what I have"}</button>
+      ${j.entries.length ? `<button class="btn dim" id="st-nosave">build without saving</button>` : ""}
+    </div>`;
+  const m = $("#st-msgs"); m.scrollTop = m.scrollHeight;
+  $("#st-answer").focus();
+}
+
+function entHtml(e, i) {
+  return `<div class="st-ent" data-ent="${i}">
+    <label class="st-check" style="text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink)"><input type="checkbox" data-entsave checked> add this to my Brag Bank</label>
+    <div class="grid"><label>Role<input type="text" data-f="title" value="${esc(e.title)}"></label>
+      <label>Where<input type="text" data-f="organization" value="${esc(e.organization)}"></label>
+      <label>Start<input type="text" data-f="start_date" value="${esc(e.start_date)}" placeholder="YYYY-MM"></label>
+      <label>End<input type="text" data-f="end_date" value="${esc(e.end_date)}" placeholder="YYYY-MM / Present"></label></div>
+    <label>What you did (one per line)<textarea data-f="facts">${esc(e.facts.join("\n"))}</textarea></label>
+    ${e.metrics.length ? `<label>Numbers (one per line)<textarea data-f="metrics" style="min-height:40px">${esc(e.metrics.join("\n"))}</textarea></label>` : ""}
+    ${e.your_words.length ? `<div>${e.your_words.map((w) => `<q>you said: “${esc(w)}”</q>`).join("")}</div>` : ""}
+  </div>`;
+}
+
+async function sendAnswer() {
+  const ta = $("#st-answer"), text = ta.value.trim();
+  if (!text) return;
+  const msgs = $("#st-msgs");
+  msgs.insertAdjacentHTML("beforeend", `<div class="st-msg me">${esc(text)}</div><div class="st-msg ai thinking" id="st-thinking">thinking…</div>`);
+  msgs.scrollTop = msgs.scrollHeight; ta.value = ""; ta.disabled = true; $("#st-send").disabled = true;
+  try { renderInterview(await post(`/api/studio/job/${B.iv.id}/reply`, { message: text })); }
+  catch (err) { $("#st-thinking")?.remove(); msgs.lastElementChild?.remove(); ta.value = text; ta.disabled = false; $("#st-send").disabled = false; toast(err.message); }
+}
+
+async function continueBuild(save) {
+  const entries = [...document.querySelectorAll(".st-ent")].map((c) => {
+    const e = { ...B.iv.entries[+c.dataset.ent] };
+    c.querySelectorAll("[data-f]").forEach((f) => { e[f.dataset.f] = ["facts", "metrics"].includes(f.dataset.f) ? f.value.split("\n").map((x) => x.trim()).filter(Boolean) : f.value.trim(); });
+    e.save = save && c.querySelector("[data-entsave]").checked;
+    return e;
+  });
+  try {
+    const j = await post(`/api/studio/job/${B.iv.id}/continue`, { entries });
+    $("#st-preview").innerHTML = `<div class="empty">Writing your resume… progress is on the left.</div>`;
+    pollJob(j.id);
+  } catch (err) { toast(err.message); }
+}
+
+document.addEventListener("click", (e) => {
+  if (tab !== "build") return;
+  if (e.target.id === "st-send") return sendAnswer();
+  if (e.target.id === "st-continue") return continueBuild(true);
+  if (e.target.id === "st-nosave") return continueBuild(false);
+  const cb = e.target.closest("[data-entsave]");
+  if (cb) cb.closest(".st-ent").classList.toggle("off", !cb.checked);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.id === "st-answer" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendAnswer(); }
+  if (e.target.id === "st-ask" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendAsk(); }
+  if (e.target.id === "st-newskill" && e.key === "Enter") { e.preventDefault(); $("#st-addskill").click(); }
+});
+
+refresh();
+// live: numbers every 8s; the list only when you're not typing in it
+// …and never while you're typing an answer or have one half-written
+const busy = () => document.activeElement?.closest?.("#view input, #view textarea, #view select")
+  || [...document.querySelectorAll(".qa-in, .qa [data-attr]")].some((t) => t.value.trim()) || window.getSelection()?.toString();
+setInterval(() => refresh(!busy()), 8000);
+</script>
+</body>
+</html>

@@ -1,0 +1,726 @@
+{
+ "offers": [
+  {
+   "position": 627,
+   "location_question_visible": false,
+   "created_at": "2026-11-17 13:35:11 UTC",
+   "options_title": "off",
+   "requirements": "<h4><strong><span style=\"color:#000000\">What do we offer?</span></strong></h4><ul><li><p><span style=\"color:#000000\">Gross annual salary ranging from \u20ac 100k-120k, including an 8% holiday allowance and based on a 40-hour work week.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">Stock Appreciation Rights: You can financially profit from Channable\u2019s success.</span></p></li><li><p><span style=\"color:#000000\">Company-wide performance bonus, up to 10% of your annual salary, determined yearly by our founders based on financial planning and targets</span></p></li><li><p><span style=\"color:#000000\">Saving for old age - we have a savings scheme for old age, which can accrue up to 5% of your monthly salary, </span><span style=\"color:#121317\">or you can get an additional +2.5% to your monthly base salary.</span></p></li><li><p><span style=\"color:#000000\">Annual L&amp;D budget of \u20ac1000 to spend on your professional growth.</span></p></li><li><p><span style=\"color:#000000\">26 vacation days + 2 reload days based on 40 hours, with the possibility of buying up to 5 extra vacation days per year</span></p></li><li><p><span style=\"color:#000000\">Are you going to become a parent? Enjoy 5 weeks of 100% paid partner leave!</span></p></li><li><p><span style=\"color:#000000\">Commuting to our office? Choose between an NS Business Card or a \u20ac0.25/km travel allowance for alternative transport.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">Work from our office in central Utrecht at least 2 days a week, and from home for the rest (we'll provide the gear and a budget for extra supplies). Plus, enjoy flexible working hours with a morning start window between 8:00 AM and 10:00 AM.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">We offer a 3-week-long workcation; and an additional 3 weeks if you live as an expat in the Netherlands!</span></p></li><li><p><span style=\"color:#000000\">Your well-being matters: we offer a discounted Urban Sports Club subscription and anonymous access to OpenUp psychologists and resources.</span></p></li><li><p><span style=\"color:#000000\">Fresh daily lunch: enjoy fresh meals prepared Monday to Thursday by our in-house Chef (fully catering to vegan, vegetarian, and gluten-free diets). On Fridays, we switch it up by ordering in tasty sandwiches and salads.</span></p></li><li><p><span style=\"color:#000000\">Additional working conditions include massages, even personal training sessions at our Channagym, video games, an in-office bar, and many more!</span></p></li><li><p><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channable-channaweek-workculture-activity-7426540961326895105-EXff?utm_source=share&utm_medium=member_desktop&rcm=ACoAAASoXJgBHdq4CVsQCH0PpnYcTQNs3ymnPIk\"><span style=\"color:#1155CC\">Channaweek</span></a></u><span style=\"color:#000000\"> &amp;</span><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channaweekend-teambuilding-employee-activity-7472609865060978688-4yrx?utm_source=share&utm_medium=member_desktop&rcm=ACoAABZ4BZEBIP93wvMbEFJl-McVwLtU2nhZoao\"><span style=\"color:#1155CC\"> Channaweekend:</span></a><span style=\"color:#1155CC\"> </span></u><span style=\"color:#000000\">connect with your global colleagues at our annual team gathering in Utrecht, and pack your bags for Channaweekend, our annual company-wide getaway.&nbsp;</span></p></li></ul><h4><strong><span style=\"color:#1B1A3A\"><br>How can you introduce yourself to us?</span></strong></h4><p><span style=\"color:#121317\">Are you interested? To ensure your application reaches the right team quickly, please submit it in English directly through our careers page by clicking the \u201cApply\u201d button. Applications submitted via email won\u2019t be considered.</span>  <span style=\"color:#121317\">We</span><span style=\"color:#000000\"> look forward to hearing from you as soon as possible!</span></p><p><span style=\"color:#121317\">Interview steps:</span></p><ol><li><p style=\"text-align:start;\"><span style=\"color:#121317\">If it's a match, we will get in touch with you for an introduction call (around 25 min)</span></p></li><li><p style=\"text-align:start;\"><span style=\"color:#121317\">You will have a culture and role fit interview with the team ( 45 min)</span></p></li><li><p><span style=\"color:#121317\">Followed by a leadership + technical interview  (1h)</span></p></li><li><p><span style=\"color:#121317\">Finally, you will have a case study presentation (1h)</span> </p><p style=\"text-align:start;\"><span style=\"color:#121317\">Please note that after the interviews and before the offer stage, we\u2019ll conduct reference checks.</span></p></li></ol><p style=\"min-height: 1.7em;\"></p><p><em><span style=\"color:#121317\">Important note: In the current AI era, it's tempting to use technology to polish your interview performance. While we value your ambition, please do not use AI assistance during the screening process, so we can get to know the real person behind the resume.</span></em></p><p style=\"min-height: 1.7em;\"></p><p><em><span style=\"color:#000000\">Note: Contact by job agencies and recruiters will not be appreciated. Each recruiter or headhunter who approaches us agrees with a donation of \u20ac250 for Make-A-Wish.</span></em></p><p><em><span style=\"color:#000000\">At Channable, we strive to create and foster an environment of belonging and collaboration, and we believe in a diverse and inclusive team</span></em></p><p style=\"min-height: 1.7em;\"></p>",
+   "country_code": "NL",
+   "sharing_image": null,
+   "options_photo": "off",
+   "open_questions": [
+    {
+     "id": 4526751,
+     "position": 1,
+     "options": {},
+     "required": true,
+     "body": "How did you find out about Channable?",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "How did you find out about Channable?"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4526752,
+     "position": 2,
+     "options": {},
+     "required": true,
+     "body": "Do you have EU citizenship or a valid work permit for the Netherlands? Or do you need sponsorship from us?",
+     "kind": "single_choice",
+     "translations": {
+      "en": {
+       "body": "Do you have EU citizenship or a valid work permit for the Netherlands? Or do you need sponsorship from us?"
+      }
+     },
+     "open_question_options": [
+      {
+       "id": 6975706,
+       "position": 0,
+       "body": "EU citizenship ",
+       "translations": {
+        "en": {
+         "body": "EU citizenship "
+        }
+       }
+      },
+      {
+       "id": 6975707,
+       "position": 1,
+       "body": "Valid work permit",
+       "translations": {
+        "en": {
+         "body": "Valid work permit"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": 4526753,
+     "position": 3,
+     "options": {},
+     "required": false,
+     "body": "If you selected valid work permit, please specify which type ",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "If you selected valid work permit, please specify which type "
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4526754,
+     "position": 4,
+     "options": {},
+     "required": true,
+     "body": "Where do you live? (City)",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "Where do you live? (City)"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4526755,
+     "position": 5,
+     "options": {},
+     "required": true,
+     "body": "I confirm my availability for at least 32 hours per week, with a minimum of 2 days spent in the Utrecht office",
+     "kind": "boolean",
+     "translations": {
+      "en": {
+       "body": "I confirm my availability for at least 32 hours per week, with a minimum of 2 days spent in the Utrecht office"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4529913,
+     "position": 6,
+     "options": {
+      "currency": "EUR"
+     },
+     "required": true,
+     "body": "Please share your annual gross salary expectations including 8% holiday allowance ",
+     "kind": "salary",
+     "translations": {
+      "en": {
+       "body": "Please share your annual gross salary expectations including 8% holiday allowance "
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4526756,
+     "position": 7,
+     "options": {},
+     "required": false,
+     "body": "Which one of our company values resonates the most with you and why?",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "Which one of our company values resonates the most with you and why?"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4526757,
+     "position": 8,
+     "options": {
+      "length": 120
+     },
+     "required": false,
+     "body": "Want to impress us even more? Take your chance to introduce yourself to us (max. 2 mins)!\n\n",
+     "kind": "video",
+     "translations": {
+      "en": {
+       "body": "Want to impress us even more? Take your chance to introduce yourself to us (max. 2 mins)!\n\n"
+      }
+     },
+     "open_question_options": []
+    }
+   ],
+   "max_hours": 40,
+   "department": "Engineering",
+   "city": "Utrecht",
+   "company_name": "Channable",
+   "translations": {
+    "en": {
+     "description": "<p><span style=\"color:#222222\">At Channable, we're building the future of eCommerce automation - and at the core of that vision is a world-class engineering organization. We are looking for a Senior Engineering Manager to join our Infra Platform Group, where you'll play a key role in scaling core infrastructure, empowering product engineering teams, and driving technical strategy.<br></span></p><h4><strong><span style=\"color:#000000\">\ud83d\ude80 About the role:</span></strong></h4><p><span style=\"color:#222222\">As a Senior Engineering Manager of the Infra Platform Group, you will manage two Haskell/Rust teams (Infra Blue and Infra Red) and one Python team (Python Infrastructure and Performance - PIP). The group consists of three team leads (your direct reports) who manage ~12 individual contributors in total.</span></p><p><span style=\"color:#222222\">These teams work on Channable\u2019s core infrastructure, including services such as a data processing engine and a job scheduler. While scaling our applications to handle another order of magnitude increase in throughput with high speed and responsiveness is key, the work goes far beyond performance. You will focus on building new capabilities for product engineering teams, making their lives easier by delivering unified technical solutions across product groups, foreseeing infrastructure challenges, and collaborating directly with product engineering teams and the CTO to align initiatives with company strategy.<br></span></p><h4><strong><span style=\"color:#000000\">\ud83d\udee0 What you\u2019ll do:</span></strong></h4><ul><li><p><strong><span style=\"color:#000000\">Drive the technical roadmap</span></strong><span style=\"color:#000000\"> by balancing the work on scaling and performance with feature requests from the product teams</span></p></li><li><p><strong><span style=\"color:#000000\">Quantify success</span></strong><span style=\"color:#000000\"> by defining and measuring success metrics for the domain as well as team performance</span></p></li><li><p><strong><span style=\"color:#000000\">Mentor and coach</span></strong><span style=\"color:#000000\"> team leads to let them grow and excel at their jobs</span></p></li><li><p><span style=\"color:#000000\">Drive for </span><strong><span style=\"color:#000000\">high engineering standards</span></strong><span style=\"color:#000000\"> by implementing good software development practices and challenging the team to come up with good designs</span></p></li><li><p><strong><span style=\"color:#000000\">Maintain a high-performance culture</span></strong><span style=\"color:#000000\"> through fostering accountability, being on top of performance management and focusing on employee engagement</span></p></li><li><p><span style=\"color:#000000\">Oversee and improve the </span><strong><span style=\"color:#000000\">hiring process</span></strong><span style=\"color:#000000\"> for platform engineers</span></p></li><li><p><strong><span style=\"color:#000000\">You work based on data when you can, and you ensure future decisions take data into account<br></span></strong></p></li></ul><h4><strong><span style=\"color:#000000\">\ud83d\udca1 What we\u2019re looking for:</span></strong></h4><ul><li><p><span style=\"color:#000000\">Proven experience as an </span><strong><span style=\"color:#000000\">Engineering Manager</span></strong><span style=\"color:#000000\"> leading team leads (preferred) or senior engineers</span></p></li><li><p><span style=\"color:#000000\">Ability to inspire and motivate a diverse team while managing performance and professional development</span></p></li><li><p><span style=\"color:#000000\">You have a history of </span><strong><span style=\"color:#000000\">being a software engineer</span></strong><span style=\"color:#000000\"> and know how to build high-quality software and the trade-offs that are to be made</span></p></li><li><p><span style=\"color:#000000\">You are experienced with </span><strong><span style=\"color:#000000\">functional programming</span></strong><span style=\"color:#000000\"> concepts, and are comfortable working with either Haskell, Scala, or Rust. Experience with Python is a plus.</span></p></li><li><p><strong><span style=\"color:#000000\">Outstanding communication skills</span></strong><span style=\"color:#000000\"> - you're just as comfortable talking to engineers as you are with stakeholders</span></p></li><li><p><span style=\"color:#000000\">You are collaborative, empowering, and adaptable - ready to take on challenges and contribute to </span><strong><span style=\"color:#000000\">strategic decision-making</span></strong></p></li><li><p><span style=\"color:#000000\">A mindset focused on pragmatism and growth - you care about setting a high standard for yourself and your team and you continue to reflect to become more </span><strong><span style=\"color:#000000\">productive with minimal technical debt</span></strong></p></li></ul><p><span style=\"color:#000000\">Some </span><strong><span style=\"color:#000000\">practical things</span></strong><span style=\"color:#000000\"> we expect from you:</span></p><ul><li><p><span style=\"color:#000000\">You\u2019re available for at least 32 hours per week</span></p></li><li><p><span style=\"color:#000000\">You're willing to come to our Utrecht office for two days/week</span></p></li><li><p><span style=\"color:#000000\">You have a valid work permit, and you're located in the Netherlands</span></p></li></ul><p><span style=\"color:#000000\">Our Stack includes: Haskell, Python, Rust, PostgreSQL, Redis, Ansible, Terraform, React, Prometheus. And we run all of our infrastructure on Google Cloud Platform.</span></p><p><strong><span style=\"color:#000000\"><br>Important note</span></strong><span style=\"color:#000000\">: We understand that studies show women may only apply for roles when they feel they meet 100% of the requirements; therefore, we strongly encourage you to apply even if you don't check every box, as we are looking for passionate individuals with potential and a willingness to grow.<br></span></p><p style=\"min-height: 1.7em;\"></p><p><em><span style=\"color:#000000\">Note: The official job title for this role within Channable is Engineering Manager.</span></em></p><p style=\"min-height: 1.7em;\"></p><h4><strong><span style=\"color:#000000\">Who are we?</span></strong></h4><p style=\"text-align:justify;\"><span style=\"color:#000000\">Channable was founded in 2014 in the heart of Utrecht. We are now a strong team of 320+ diverse individuals, and more than +40 nationalities.<br>Joining Channable means you\u2019re looking for a bit more than just a job. Diverse as we are, we all share our love for growth, helping, taking ownership, and creating an awesome journey together. Feel free to take a further look at who we are</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.channable.com/culture\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.channable.com/culture\"><span style=\"color:#000000\">here</span></a></u><span style=\"color:#000000\"> and on our</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.instagram.com/wearechannable/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.instagram.com/wearechannable/\"><span style=\"color:#000000\">Instagram</span></a></u><span style=\"color:#000000\"> or</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/company/channable/mycompany/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/company/channable/mycompany/\"><span style=\"color:#000000\">LinkedIn</span></a></u><span style=\"color:#000000\">! Wanna get to know us even more? Give our</span><a rel=\"noopener\" target=\"_blank\" href=\"https://online.fliphtml5.com/qtfug/wxhm/#p=1\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://online.fliphtml5.com/qtfug/wxhm/#p=1\"><span style=\"color:#000000\">Culture Playbook</span></a></u><span style=\"color:#000000\"> a read.<br></span></p><h4><strong><span style=\"color:#000000\">What do we do?</span></strong></h4><p style=\"text-align:justify;\"><span style=\"color:#000000\">Channable is a fast-growing B2B SaaS platform that offers a fully integrated way to market your products online. We empower marketers and online businesses to manage, scale, and optimize their marketing.</span></p><p style=\"text-align:justify;\"><span style=\"color:#000000\">Want to read more about our development adventures? Then visit our inspiring tech blog:</span><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#1155CC\">https://tech.channable.com/</span></a></u></p><p style=\"text-align:justify;\"><span style=\"color:#000000\">And if this makes you enthusiastic, you can also take a look at some of our open-source work at</span><a rel=\"noopener\" target=\"_blank\" href=\"https://github.com/channable\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://github.com/channable\"><span style=\"color:#1155CC\">https://github.com/channable</span></a></u><span style=\"color:#000000\"> to get a feeling of how we work together and what our code looks like.<br><br></span></p><h4><strong><span style=\"color:#000000\">\ud83c\udf1f Why Channable?</span></strong></h4><p><span style=\"color:#000000\">At Channable, you\u2019ll find a culture that values openness, craftsmanship, and collaboration. We invest in our people and give them the autonomy to drive meaningful change. You'll work on technical challenges that matter, with colleagues who care deeply about the product and each other.</span></p>",
+     "title": "Senior Engineering Manager - Infra Platform Group",
+     "highlight": null,
+     "requirements": "<h4><strong><span style=\"color:#000000\">What do we offer?</span></strong></h4><ul><li><p><span style=\"color:#000000\">Gross annual salary ranging from \u20ac 100k-120k, including an 8% holiday allowance and based on a 40-hour work week.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">Stock Appreciation Rights: You can financially profit from Channable\u2019s success.</span></p></li><li><p><span style=\"color:#000000\">Company-wide performance bonus, up to 10% of your annual salary, determined yearly by our founders based on financial planning and targets</span></p></li><li><p><span style=\"color:#000000\">Saving for old age - we have a savings scheme for old age, which can accrue up to 5% of your monthly salary, </span><span style=\"color:#121317\">or you can get an additional +2.5% to your monthly base salary.</span></p></li><li><p><span style=\"color:#000000\">Annual L&amp;D budget of \u20ac1000 to spend on your professional growth.</span></p></li><li><p><span style=\"color:#000000\">26 vacation days + 2 reload days based on 40 hours, with the possibility of buying up to 5 extra vacation days per year</span></p></li><li><p><span style=\"color:#000000\">Are you going to become a parent? Enjoy 5 weeks of 100% paid partner leave!</span></p></li><li><p><span style=\"color:#000000\">Commuting to our office? Choose between an NS Business Card or a \u20ac0.25/km travel allowance for alternative transport.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">Work from our office in central Utrecht at least 2 days a week, and from home for the rest (we'll provide the gear and a budget for extra supplies). Plus, enjoy flexible working hours with a morning start window between 8:00 AM and 10:00 AM.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">We offer a 3-week-long workcation; and an additional 3 weeks if you live as an expat in the Netherlands!</span></p></li><li><p><span style=\"color:#000000\">Your well-being matters: we offer a discounted Urban Sports Club subscription and anonymous access to OpenUp psychologists and resources.</span></p></li><li><p><span style=\"color:#000000\">Fresh daily lunch: enjoy fresh meals prepared Monday to Thursday by our in-house Chef (fully catering to vegan, vegetarian, and gluten-free diets). On Fridays, we switch it up by ordering in tasty sandwiches and salads.</span></p></li><li><p><span style=\"color:#000000\">Additional working conditions include massages, even personal training sessions at our Channagym, video games, an in-office bar, and many more!</span></p></li><li><p><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channable-channaweek-workculture-activity-7426540961326895105-EXff?utm_source=share&utm_medium=member_desktop&rcm=ACoAAASoXJgBHdq4CVsQCH0PpnYcTQNs3ymnPIk\"><span style=\"color:#1155CC\">Channaweek</span></a></u><span style=\"color:#000000\"> &amp;</span><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channaweekend-teambuilding-employee-activity-7472609865060978688-4yrx?utm_source=share&utm_medium=member_desktop&rcm=ACoAABZ4BZEBIP93wvMbEFJl-McVwLtU2nhZoao\"><span style=\"color:#1155CC\"> Channaweekend:</span></a><span style=\"color:#1155CC\"> </span></u><span style=\"color:#000000\">connect with your global colleagues at our annual team gathering in Utrecht, and pack your bags for Channaweekend, our annual company-wide getaway.&nbsp;</span></p></li></ul><h4><strong><span style=\"color:#1B1A3A\"><br>How can you introduce yourself to us?</span></strong></h4><p><span style=\"color:#121317\">Are you interested? To ensure your application reaches the right team quickly, please submit it in English directly through our careers page by clicking the \u201cApply\u201d button. Applications submitted via email won\u2019t be considered.</span>  <span style=\"color:#121317\">We</span><span style=\"color:#000000\"> look forward to hearing from you as soon as possible!</span></p><p><span style=\"color:#121317\">Interview steps:</span></p><ol><li><p style=\"text-align:start;\"><span style=\"color:#121317\">If it's a match, we will get in touch with you for an introduction call (around 25 min)</span></p></li><li><p style=\"text-align:start;\"><span style=\"color:#121317\">You will have a culture and role fit interview with the team ( 45 min)</span></p></li><li><p><span style=\"color:#121317\">Followed by a leadership + technical interview  (1h)</span></p></li><li><p><span style=\"color:#121317\">Finally, you will have a case study presentation (1h)</span> </p><p style=\"text-align:start;\"><span style=\"color:#121317\">Please note that after the interviews and before the offer stage, we\u2019ll conduct reference checks.</span></p></li></ol><p style=\"min-height: 1.7em;\"></p><p><em><span style=\"color:#121317\">Important note: In the current AI era, it's tempting to use technology to polish your interview performance. While we value your ambition, please do not use AI assistance during the screening process, so we can get to know the real person behind the resume.</span></em></p><p style=\"min-height: 1.7em;\"></p><p><em><span style=\"color:#000000\">Note: Contact by job agencies and recruiters will not be appreciated. Each recruiter or headhunter who approaches us agrees with a donation of \u20ac250 for Make-A-Wish.</span></em></p><p><em><span style=\"color:#000000\">At Channable, we strive to create and foster an environment of belonging and collaboration, and we believe in a diverse and inclusive team</span></em></p><p style=\"min-height: 1.7em;\"></p>",
+     "sharing_image": null,
+     "sharing_title": "Senior Engineering Manager - Infra Platform Group",
+     "sharing_description": "At Channable, we're building the future of eCommerce automation - and at the core of that vision is a world-class engineering organization. We are looking for a Senior Engineering Manager to join our ",
+     "locations_question": "What is your preferred work location?"
+    }
+   },
+   "options_phone": "required",
+   "employment_type_code": "fulltime_permanent",
+   "min_hours": 32,
+   "options_cv": "required",
+   "country": "Netherlands",
+   "postal_code": "3512 HL",
+   "locations_question": "What is your preferred work location?",
+   "experience_code": "mid_level",
+   "education_code": "bachelor_degree",
+   "locations_question_required": true,
+   "guid": "comk7",
+   "state_name": "Utrecht",
+   "locations_question_type": "multiple_choice",
+   "options_cover_letter": "optional",
+   "description": "<p><span style=\"color:#222222\">At Channable, we're building the future of eCommerce automation - and at the core of that vision is a world-class engineering organization. We are looking for a Senior Engineering Manager to join our Infra Platform Group, where you'll play a key role in scaling core infrastructure, empowering product engineering teams, and driving technical strategy.<br></span></p><h4><strong><span style=\"color:#000000\">\ud83d\ude80 About the role:</span></strong></h4><p><span style=\"color:#222222\">As a Senior Engineering Manager of the Infra Platform Group, you will manage two Haskell/Rust teams (Infra Blue and Infra Red) and one Python team (Python Infrastructure and Performance - PIP). The group consists of three team leads (your direct reports) who manage ~12 individual contributors in total.</span></p><p><span style=\"color:#222222\">These teams work on Channable\u2019s core infrastructure, including services such as a data processing engine and a job scheduler. While scaling our applications to handle another order of magnitude increase in throughput with high speed and responsiveness is key, the work goes far beyond performance. You will focus on building new capabilities for product engineering teams, making their lives easier by delivering unified technical solutions across product groups, foreseeing infrastructure challenges, and collaborating directly with product engineering teams and the CTO to align initiatives with company strategy.<br></span></p><h4><strong><span style=\"color:#000000\">\ud83d\udee0 What you\u2019ll do:</span></strong></h4><ul><li><p><strong><span style=\"color:#000000\">Drive the technical roadmap</span></strong><span style=\"color:#000000\"> by balancing the work on scaling and performance with feature requests from the product teams</span></p></li><li><p><strong><span style=\"color:#000000\">Quantify success</span></strong><span style=\"color:#000000\"> by defining and measuring success metrics for the domain as well as team performance</span></p></li><li><p><strong><span style=\"color:#000000\">Mentor and coach</span></strong><span style=\"color:#000000\"> team leads to let them grow and excel at their jobs</span></p></li><li><p><span style=\"color:#000000\">Drive for </span><strong><span style=\"color:#000000\">high engineering standards</span></strong><span style=\"color:#000000\"> by implementing good software development practices and challenging the team to come up with good designs</span></p></li><li><p><strong><span style=\"color:#000000\">Maintain a high-performance culture</span></strong><span style=\"color:#000000\"> through fostering accountability, being on top of performance management and focusing on employee engagement</span></p></li><li><p><span style=\"color:#000000\">Oversee and improve the </span><strong><span style=\"color:#000000\">hiring process</span></strong><span style=\"color:#000000\"> for platform engineers</span></p></li><li><p><strong><span style=\"color:#000000\">You work based on data when you can, and you ensure future decisions take data into account<br></span></strong></p></li></ul><h4><strong><span style=\"color:#000000\">\ud83d\udca1 What we\u2019re looking for:</span></strong></h4><ul><li><p><span style=\"color:#000000\">Proven experience as an </span><strong><span style=\"color:#000000\">Engineering Manager</span></strong><span style=\"color:#000000\"> leading team leads (preferred) or senior engineers</span></p></li><li><p><span style=\"color:#000000\">Ability to inspire and motivate a diverse team while managing performance and professional development</span></p></li><li><p><span style=\"color:#000000\">You have a history of </span><strong><span style=\"color:#000000\">being a software engineer</span></strong><span style=\"color:#000000\"> and know how to build high-quality software and the trade-offs that are to be made</span></p></li><li><p><span style=\"color:#000000\">You are experienced with </span><strong><span style=\"color:#000000\">functional programming</span></strong><span style=\"color:#000000\"> concepts, and are comfortable working with either Haskell, Scala, or Rust. Experience with Python is a plus.</span></p></li><li><p><strong><span style=\"color:#000000\">Outstanding communication skills</span></strong><span style=\"color:#000000\"> - you're just as comfortable talking to engineers as you are with stakeholders</span></p></li><li><p><span style=\"color:#000000\">You are collaborative, empowering, and adaptable - ready to take on challenges and contribute to </span><strong><span style=\"color:#000000\">strategic decision-making</span></strong></p></li><li><p><span style=\"color:#000000\">A mindset focused on pragmatism and growth - you care about setting a high standard for yourself and your team and you continue to reflect to become more </span><strong><span style=\"color:#000000\">productive with minimal technical debt</span></strong></p></li></ul><p><span style=\"color:#000000\">Some </span><strong><span style=\"color:#000000\">practical things</span></strong><span style=\"color:#000000\"> we expect from you:</span></p><ul><li><p><span style=\"color:#000000\">You\u2019re available for at least 32 hours per week</span></p></li><li><p><span style=\"color:#000000\">You're willing to come to our Utrecht office for two days/week</span></p></li><li><p><span style=\"color:#000000\">You have a valid work permit, and you're located in the Netherlands</span></p></li></ul><p><span style=\"color:#000000\">Our Stack includes: Haskell, Python, Rust, PostgreSQL, Redis, Ansible, Terraform, React, Prometheus. And we run all of our infrastructure on Google Cloud Platform.</span></p><p><strong><span style=\"color:#000000\"><br>Important note</span></strong><span style=\"color:#000000\">: We understand that studies show women may only apply for roles when they feel they meet 100% of the requirements; therefore, we strongly encourage you to apply even if you don't check every box, as we are looking for passionate individuals with potential and a willingness to grow.<br></span></p><p style=\"min-height: 1.7em;\"></p><p><em><span style=\"color:#000000\">Note: The official job title for this role within Channable is Engineering Manager.</span></em></p><p style=\"min-height: 1.7em;\"></p><h4><strong><span style=\"color:#000000\">Who are we?</span></strong></h4><p style=\"text-align:justify;\"><span style=\"color:#000000\">Channable was founded in 2014 in the heart of Utrecht. We are now a strong team of 320+ diverse individuals, and more than +40 nationalities.<br>Joining Channable means you\u2019re looking for a bit more than just a job. Diverse as we are, we all share our love for growth, helping, taking ownership, and creating an awesome journey together. Feel free to take a further look at who we are</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.channable.com/culture\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.channable.com/culture\"><span style=\"color:#000000\">here</span></a></u><span style=\"color:#000000\"> and on our</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.instagram.com/wearechannable/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.instagram.com/wearechannable/\"><span style=\"color:#000000\">Instagram</span></a></u><span style=\"color:#000000\"> or</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/company/channable/mycompany/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/company/channable/mycompany/\"><span style=\"color:#000000\">LinkedIn</span></a></u><span style=\"color:#000000\">! Wanna get to know us even more? Give our</span><a rel=\"noopener\" target=\"_blank\" href=\"https://online.fliphtml5.com/qtfug/wxhm/#p=1\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://online.fliphtml5.com/qtfug/wxhm/#p=1\"><span style=\"color:#000000\">Culture Playbook</span></a></u><span style=\"color:#000000\"> a read.<br></span></p><h4><strong><span style=\"color:#000000\">What do we do?</span></strong></h4><p style=\"text-align:justify;\"><span style=\"color:#000000\">Channable is a fast-growing B2B SaaS platform that offers a fully integrated way to market your products online. We empower marketers and online businesses to manage, scale, and optimize their marketing.</span></p><p style=\"text-align:justify;\"><span style=\"color:#000000\">Want to read more about our development adventures? Then visit our inspiring tech blog:</span><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#1155CC\">https://tech.channable.com/</span></a></u></p><p style=\"text-align:justify;\"><span style=\"color:#000000\">And if this makes you enthusiastic, you can also take a look at some of our open-source work at</span><a rel=\"noopener\" target=\"_blank\" href=\"https://github.com/channable\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://github.com/channable\"><span style=\"color:#1155CC\">https://github.com/channable</span></a></u><span style=\"color:#000000\"> to get a feeling of how we work together and what our code looks like.<br><br></span></p><h4><strong><span style=\"color:#000000\">\ud83c\udf1f Why Channable?</span></strong></h4><p><span style=\"color:#000000\">At Channable, you\u2019ll find a culture that values openness, craftsmanship, and collaboration. We invest in our people and give them the autonomy to drive meaningful change. You'll work on technical challenges that matter, with colleagues who care deeply about the product and each other.</span></p>",
+   "cover_image": null,
+   "min_hours_per_week": "32",
+   "close_at": null,
+   "remote": false,
+   "tags": [],
+   "careers_apply_url": "https://jobs.channable.com/o/senior-engineering-manager-infra-platform-group/c/new",
+   "salary": {
+    "max": "120000",
+    "min": "100000",
+    "period": "year",
+    "currency": "EUR"
+   },
+   "dynamic_fields": [],
+   "updated_at": "2026-11-30 15:01:58 UTC",
+   "careers_url": "https://jobs.channable.com/o/senior-engineering-manager-infra-platform-group",
+   "published_at": "2026-11-25 13:20:12 UTC",
+   "sharing_description": "At Channable, we're building the future of eCommerce automation - and at the core of that vision is a world-class engineering organization. We are looking for a Senior Engineering Manager to join our ",
+   "highlight": null,
+   "id": 2830731,
+   "state_code": "UT",
+   "category_code": "internet",
+   "slug": "senior-engineering-manager-infra-platform-group",
+   "mailbox_email": "job.comk7@channable.recruitee.com",
+   "locations": [
+    {
+     "id": 64463,
+     "name": "Utrecht",
+     "state": "Utrecht",
+     "country": "Netherlands",
+     "city": "Utrecht",
+     "translations": {
+      "en": {
+       "name": "Utrecht",
+       "city": "Utrecht",
+       "postal_code": "3512 HL",
+       "street": "Kromme Nieuwegracht 66",
+       "note": null
+      }
+     },
+     "country_code": "NL",
+     "state_code": "UT",
+     "postal_code": "3512 HL",
+     "street": "Kromme Nieuwegracht 66",
+     "note": null
+    }
+   ],
+   "max_hours_per_week": "40",
+   "hybrid": true,
+   "on_site": false,
+   "status": "published",
+   "title": "Senior Engineering Manager - Infra Platform Group",
+   "sharing_title": "Senior Engineering Manager - Infra Platform Group",
+   "location": "Utrecht, Utrecht, Netherlands",
+   "options_salutation": "off"
+  },
+  {
+   "position": 620,
+   "location_question_visible": false,
+   "created_at": "2026-10-22 06:17:49 UTC",
+   "options_title": "off",
+   "requirements": "<h4><strong><span style=\"color:#000000\">What do we offer?</span></strong></h4><ul><li><p><span style=\"color:#000000\">Gross annual salary ranging from \u20ac 100k-120k, including the  8% holiday allowance and based on a 40-hour work week.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">Stock Appreciation Rights: You can financially profit from Channable\u2019s success.</span></p></li><li><p><span style=\"color:#000000\">Company-wide performance bonus, up to 10% of your annual salary, determined yearly by our founders based on financial planning and targets</span></p></li><li><p><span style=\"color:#000000\">Saving for old age - we have a savings scheme for old age, which can accrue up to 5% of your monthly salary, </span><span style=\"color:#121317\">or you can get an additional +2.5% to your monthly base salary.</span></p></li><li><p><span style=\"color:#000000\">Annual L&amp;D budget of \u20ac1000 to spend on your professional growth.</span></p></li><li><p><span style=\"color:#000000\">26 vacation days + 2 reload days based on 40 hours, with the possibility of buying up to 5 extra vacation days per year</span></p></li><li><p><span style=\"color:#000000\">Are you going to become a parent? Enjoy 5 weeks of 100% paid partner leave!</span></p></li><li><p><span style=\"color:#000000\">Commuting to our office? Choose between an NS Business Card or a \u20ac0.25/km travel allowance for alternative transport.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">Work from our office in central Utrecht at least 2 days a week, and from home for the rest (we'll provide the gear and a budget for extra supplies). Plus, enjoy flexible working hours with a morning start window between 8:00 AM and 10:00 AM.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">We offer a 3-week-long workcation; and an additional 3 weeks if you live as an expat in the Netherlands!</span></p></li><li><p><span style=\"color:#000000\">Your well-being matters: we offer a discounted Urban Sports Club subscription and anonymous access to OpenUp psychologists and resources.</span></p></li><li><p><span style=\"color:#000000\">Fresh daily lunch: enjoy fresh meals prepared Monday to Thursday by our in-house Chef (fully catering to vegan, vegetarian, and gluten-free diets). On Fridays, we switch it up by ordering in tasty sandwiches and salads.</span></p></li><li><p><span style=\"color:#000000\">Additional working conditions include massages, even personal training sessions at our Channagym, video games, an in-office bar, and many more!</span></p></li><li><p><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channable-channaweek-workculture-activity-7426540961326895105-EXff?utm_source=share&utm_medium=member_desktop&rcm=ACoAAASoXJgBHdq4CVsQCH0PpnYcTQNs3ymnPIk\"><span style=\"color:#1155CC\">Channaweek</span></a></u><span style=\"color:#000000\"> &amp;</span><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channaweekend-teambuilding-employee-activity-7472609865060978688-4yrx?utm_source=share&utm_medium=member_desktop&rcm=ACoAABZ4BZEBIP93wvMbEFJl-McVwLtU2nhZoao\"><span style=\"color:#1155CC\"> Channaweekend:</span></a><span style=\"color:#1155CC\"> </span></u><span style=\"color:#000000\">connect with your global colleagues at our annual team gathering in Utrecht, and pack your bags for Channaweekend, our annual company-wide getaway.&nbsp;</span></p></li></ul><h4><strong><span style=\"color:#1B1A3A\"><br>How can you introduce yourself to us?</span></strong></h4><p><span style=\"color:#121317\">Are you interested? To ensure your application reaches the right team quickly, please submit it in English directly through our careers page by clicking the \u201cApply\u201d button. Applications submitted via email won\u2019t be considered.</span>  <span style=\"color:#121317\">We</span><span style=\"color:#000000\"> look forward to hearing from you as soon as possible!</span></p><p><span style=\"color:#121317\">Interview steps:</span></p><ol><li><p style=\"text-align:start;\"><span style=\"color:#121317\">If it's a match, we will get in touch with you for an introduction call (around 25 min)</span></p></li><li><p style=\"text-align:start;\"><span style=\"color:#121317\">You will have a System Design Interview (1h) with our team members and a Leadership Interview (1,5h). Depending on your profile, we will decide which interview you will be invited to first. </span></p></li><li><p><span style=\"color:#121317\">Followed by an on-site meeting to get to know your team (1h)</span></p></li><li><p style=\"text-align:start;\"><span style=\"color:#121317\">Please note that after the interviews and before the offer stage, we\u2019ll conduct reference checks.</span></p><p style=\"min-height: 1.7em;\"></p></li></ol><p><em><span style=\"color:#121317\">Important note: In the current AI era, it's tempting to use technology to polish your interview performance. While we value your ambition, please do not use AI assistance during the screening process, so we can get to know the real person behind the resume.</span></em></p><p style=\"min-height: 1.7em;\"></p><p><em><span style=\"color:#000000\">Note: Contact by job agencies and recruiters will not be appreciated. Each recruiter or headhunter who approaches us agrees with a donation of \u20ac250 for Make-A-Wish.</span></em></p><p><em><span style=\"color:#000000\">At Channable, we strive to create and foster an environment of belonging and collaboration, and we believe in a diverse and inclusive team</span></em></p>",
+   "country_code": "NL",
+   "sharing_image": null,
+   "options_photo": "off",
+   "open_questions": [
+    {
+     "id": 4454092,
+     "position": 1,
+     "options": {},
+     "required": true,
+     "body": "How did you find out about Channable?",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "How did you find out about Channable?"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4454093,
+     "position": 2,
+     "options": {},
+     "required": true,
+     "body": "Do you have EU citizenship or a valid work permit for the Netherlands? Or do you need sponsorship from us?",
+     "kind": "single_choice",
+     "translations": {
+      "en": {
+       "body": "Do you have EU citizenship or a valid work permit for the Netherlands? Or do you need sponsorship from us?"
+      }
+     },
+     "open_question_options": [
+      {
+       "id": 6861617,
+       "position": 0,
+       "body": "EU citizenship ",
+       "translations": {
+        "en": {
+         "body": "EU citizenship "
+        }
+       }
+      },
+      {
+       "id": 6861618,
+       "position": 1,
+       "body": "Valid work permit",
+       "translations": {
+        "en": {
+         "body": "Valid work permit"
+        }
+       }
+      },
+      {
+       "id": 6861619,
+       "position": 2,
+       "body": "I need sponsorship",
+       "translations": {
+        "en": {
+         "body": "I need sponsorship"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": 4454094,
+     "position": 3,
+     "options": {},
+     "required": false,
+     "body": "If you selected valid work permit, please specify which type ",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "If you selected valid work permit, please specify which type "
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4454095,
+     "position": 4,
+     "options": {},
+     "required": true,
+     "body": "Where do you live? (City)",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "Where do you live? (City)"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4454096,
+     "position": 5,
+     "options": {},
+     "required": true,
+     "body": "I confirm my availability for at least 32 hours per week, with a minimum of 2 days spent in the Utrecht office",
+     "kind": "boolean",
+     "translations": {
+      "en": {
+       "body": "I confirm my availability for at least 32 hours per week, with a minimum of 2 days spent in the Utrecht office"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4454097,
+     "position": 6,
+     "options": {
+      "currency": "EUR"
+     },
+     "required": true,
+     "body": "Please share your annual gross salary expectations including 8% holiday allowance ",
+     "kind": "salary",
+     "translations": {
+      "en": {
+       "body": "Please share your annual gross salary expectations including 8% holiday allowance "
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4454098,
+     "position": 7,
+     "options": {},
+     "required": false,
+     "body": "Which one of our company values resonates the most with you and why?",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "Which one of our company values resonates the most with you and why?"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4454099,
+     "position": 8,
+     "options": {
+      "length": 120
+     },
+     "required": false,
+     "body": "Want to impress us even more? Take your chance to introduce yourself to us (max. 2 mins)!\n\n",
+     "kind": "video",
+     "translations": {
+      "en": {
+       "body": "Want to impress us even more? Take your chance to introduce yourself to us (max. 2 mins)!\n\n"
+      }
+     },
+     "open_question_options": []
+    }
+   ],
+   "max_hours": 40,
+   "department": "Engineering",
+   "city": "Utrecht",
+   "company_name": "Channable",
+   "translations": {
+    "en": {
+     "description": "<p><span style=\"color:#000000\">At </span><strong><span style=\"color:#000000\">Channable</span></strong><span style=\"color:#000000\">, we're building the future of eCommerce automation - and at the core of that vision is a world-class engineering organization. We're looking for a </span><strong><span style=\"color:#000000\">Senior</span></strong><span style=\"color:#000000\"> </span><strong><span style=\"color:#000000\">Engineering Manager</span></strong><span style=\"color:#000000\"> to join our </span><strong><span style=\"color:#000000\">Core Group</span></strong><span style=\"color:#000000\">, where you'll play a key role in integrating eCommerce channels.<br></span></p><h4><strong><span style=\"color:#000000\">\ud83d\ude80 About the role:</span></strong></h4><p><span style=\"color:#000000\">As a Senior Engineering Manager in the Core domain, you will lead an engineering department consisting of 3 team leads (your direct reports) who manage ~11 individual contributors.</span></p><p><span style=\"color:#000000\">You\u2019ll be responsible for delivering maximum impact in the Core domain. You will partner up with an experienced Product Lead, with whom you will define and carry out a department vision, strategy, and roadmap. Engaged team leads and individual contributors are top of mind for you. You can learn more about the Core domain and its scope </span><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.channable.com/pricing\"><span style=\"color:#1155CC\">here</span></a></u><span style=\"color:#000000\">.</span></p><h4><strong><span style=\"color:#000000\">\ud83d\udee0 What you\u2019ll do:</span></strong></h4><ul><li><p><strong><span style=\"color:#000000\">Drive the Core roadmap</span></strong><span style=\"color:#000000\"> by balancing the overall Channable strategy and the Core's specific opportunities</span></p></li><li><p><strong><span style=\"color:#000000\">Quantify success </span></strong><span style=\"color:#000000\">by defining and measuring success metrics for the domain as well as team performance</span></p></li><li><p><strong><span style=\"color:#000000\">Mentor and coach</span></strong><span style=\"color:#000000\"> team leads to let them grow and excel at their jobs</span></p></li><li><p><span style=\"color:#000000\">Drive for </span><strong><span style=\"color:#000000\">high engineering standards</span></strong><span style=\"color:#000000\"> by implementing good software development practices and challenging the team to come up with good designs</span></p></li><li><p><strong><span style=\"color:#000000\">Improve and optimize processes</span></strong><span style=\"color:#000000\"> that hamper productivity and can be more lean</span></p></li><li><p><strong><span style=\"color:#000000\">Build a high-performance culture</span></strong><span style=\"color:#000000\"> through fostering accountability, being on top of performance management and focusing on employee engagement</span></p></li><li><p><strong><span style=\"color:#000000\">You work based on data when you can, and you ensure future decisions take data into account</span></strong></p></li></ul><h4><strong><span style=\"color:#000000\"><br>\ud83d\udca1 What we\u2019re looking for:</span></strong></h4><ul><li><p><span style=\"color:#000000\">Proven experience as an </span><strong><span style=\"color:#000000\">Engineering Manager </span></strong><span style=\"color:#000000\">leading team leads (preferred) or senior engineers</span></p></li><li><p><span style=\"color:#000000\">You have demonstrable experience in improving individual and team performance, as well as engagement</span></p></li><li><p><span style=\"color:#000000\">You have a history of </span><strong><span style=\"color:#000000\">being a software engineer</span></strong><span style=\"color:#000000\"> and know how to build high-quality software and the trade-offs that are to be made</span></p></li><li><p><span style=\"color:#000000\">Outstanding communication skills - you're just as comfortable talking to engineers as you are with stakeholders</span></p></li><li><p><span style=\"color:#000000\">A mindset focused on </span><strong><span style=\"color:#000000\">pragmatism and growth</span></strong><span style=\"color:#000000\"> - you care about setting a high standard for yourself and your team and you continue to reflect to become more productive with minimal technical debt</span></p></li></ul><p style=\"text-align:start;\"><span style=\"color:#000000\">Some </span><strong><span style=\"color:#000000\">practical things</span></strong><span style=\"color:#000000\"> we expect from you:</span></p><ul><li><p><span style=\"color:#000000\">You\u2019re available for at least 32 hours per week</span></p></li><li><p><span style=\"color:#000000\">You're willing to come to our Utrecht office for two days/week</span></p></li><li><p><span style=\"color:#000000\">You have a valid work permit, and you're located in the Netherlands<br></span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><em><span style=\"color:#000000\">Note: the official job title for this role within Channable is Engineering Manager.</span></em></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">Important note</span></strong><span style=\"color:#000000\">: we understand that studies show women may only apply for roles when they feel they meet 100% of the requirements; therefore, we strongly encourage you to apply even if you don't check every box, as we are looking for passionate individuals with potential and a willingness to grow.<br></span></p><h4><strong><span style=\"color:#000000\">Who are we?</span></strong></h4><p style=\"text-align:justify;\"><span style=\"color:#000000\">Channable was founded in 2014 in the heart of Utrecht. We are now a strong team of 320+ diverse individuals, and more than +40 nationalities.<br>Joining Channable means you\u2019re looking for a bit more than just a job. Diverse as we are, we all share our love for growth, to help, to take ownership, and create an awesome journey together. Feel free to take a further look at who we are</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.channable.com/culture\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.channable.com/culture\"><span style=\"color:#000000\">here</span></a></u><span style=\"color:#000000\"> and on our</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.instagram.com/wearechannable/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.instagram.com/wearechannable/\"><span style=\"color:#000000\">Instagram</span></a></u><span style=\"color:#000000\"> or</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/company/channable/mycompany/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/company/channable/mycompany/\"><span style=\"color:#000000\">LinkedIn</span></a></u><span style=\"color:#000000\">! Wanna get to know us even more? Give our</span><a rel=\"noopener\" target=\"_blank\" href=\"https://online.fliphtml5.com/qtfug/wxhm/#p=1\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://online.fliphtml5.com/qtfug/wxhm/#p=1\"><span style=\"color:#000000\">Culture Playbook</span></a></u><span style=\"color:#000000\"> a read.</span></p><h4><strong><span style=\"color:#000000\">What do we do?</span></strong></h4><p style=\"text-align:justify;\"><span style=\"color:#000000\">Channable is a fast-growing B2B SaaS platform that offers a fully integrated way to market your products online. We empower marketers and online businesses to manage, scale, and optimize their marketing.</span></p><p style=\"text-align:justify;\"><span style=\"color:#000000\">Want to read more about our development adventures? Then visit our inspiring tech blog:</span><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#1155CC\">https://tech.channable.com/</span></a></u></p><p style=\"text-align:justify;\"><span style=\"color:#000000\">And if this makes you enthusiastic, you can also take a look at some of our open-source work at</span><a rel=\"noopener\" target=\"_blank\" href=\"https://github.com/channable\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://github.com/channable\"><span style=\"color:#1155CC\">https://github.com/channable</span></a></u><span style=\"color:#000000\"> to get a feeling of how we work together and what our code looks like.<br><br></span></p><h4><strong><span style=\"color:#000000\">\ud83c\udf1f Why Channable?</span></strong></h4><p><span style=\"color:#000000\">At Channable, you\u2019ll find a culture that values openness, craftsmanship, and collaboration. We invest in our people and give them the autonomy to drive meaningful change. You'll work on technical challenges that matter, with colleagues who care deeply about the product and each other.</span></p>",
+     "title": "Senior Engineering Manager - Core",
+     "highlight": null,
+     "requirements": "<h4><strong><span style=\"color:#000000\">What do we offer?</span></strong></h4><ul><li><p><span style=\"color:#000000\">Gross annual salary ranging from \u20ac 100k-120k, including the  8% holiday allowance and based on a 40-hour work week.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">Stock Appreciation Rights: You can financially profit from Channable\u2019s success.</span></p></li><li><p><span style=\"color:#000000\">Company-wide performance bonus, up to 10% of your annual salary, determined yearly by our founders based on financial planning and targets</span></p></li><li><p><span style=\"color:#000000\">Saving for old age - we have a savings scheme for old age, which can accrue up to 5% of your monthly salary, </span><span style=\"color:#121317\">or you can get an additional +2.5% to your monthly base salary.</span></p></li><li><p><span style=\"color:#000000\">Annual L&amp;D budget of \u20ac1000 to spend on your professional growth.</span></p></li><li><p><span style=\"color:#000000\">26 vacation days + 2 reload days based on 40 hours, with the possibility of buying up to 5 extra vacation days per year</span></p></li><li><p><span style=\"color:#000000\">Are you going to become a parent? Enjoy 5 weeks of 100% paid partner leave!</span></p></li><li><p><span style=\"color:#000000\">Commuting to our office? Choose between an NS Business Card or a \u20ac0.25/km travel allowance for alternative transport.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">Work from our office in central Utrecht at least 2 days a week, and from home for the rest (we'll provide the gear and a budget for extra supplies). Plus, enjoy flexible working hours with a morning start window between 8:00 AM and 10:00 AM.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">We offer a 3-week-long workcation; and an additional 3 weeks if you live as an expat in the Netherlands!</span></p></li><li><p><span style=\"color:#000000\">Your well-being matters: we offer a discounted Urban Sports Club subscription and anonymous access to OpenUp psychologists and resources.</span></p></li><li><p><span style=\"color:#000000\">Fresh daily lunch: enjoy fresh meals prepared Monday to Thursday by our in-house Chef (fully catering to vegan, vegetarian, and gluten-free diets). On Fridays, we switch it up by ordering in tasty sandwiches and salads.</span></p></li><li><p><span style=\"color:#000000\">Additional working conditions include massages, even personal training sessions at our Channagym, video games, an in-office bar, and many more!</span></p></li><li><p><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channable-channaweek-workculture-activity-7426540961326895105-EXff?utm_source=share&utm_medium=member_desktop&rcm=ACoAAASoXJgBHdq4CVsQCH0PpnYcTQNs3ymnPIk\"><span style=\"color:#1155CC\">Channaweek</span></a></u><span style=\"color:#000000\"> &amp;</span><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channaweekend-teambuilding-employee-activity-7472609865060978688-4yrx?utm_source=share&utm_medium=member_desktop&rcm=ACoAABZ4BZEBIP93wvMbEFJl-McVwLtU2nhZoao\"><span style=\"color:#1155CC\"> Channaweekend:</span></a><span style=\"color:#1155CC\"> </span></u><span style=\"color:#000000\">connect with your global colleagues at our annual team gathering in Utrecht, and pack your bags for Channaweekend, our annual company-wide getaway.&nbsp;</span></p></li></ul><h4><strong><span style=\"color:#1B1A3A\"><br>How can you introduce yourself to us?</span></strong></h4><p><span style=\"color:#121317\">Are you interested? To ensure your application reaches the right team quickly, please submit it in English directly through our careers page by clicking the \u201cApply\u201d button. Applications submitted via email won\u2019t be considered.</span>  <span style=\"color:#121317\">We</span><span style=\"color:#000000\"> look forward to hearing from you as soon as possible!</span></p><p><span style=\"color:#121317\">Interview steps:</span></p><ol><li><p style=\"text-align:start;\"><span style=\"color:#121317\">If it's a match, we will get in touch with you for an introduction call (around 25 min)</span></p></li><li><p style=\"text-align:start;\"><span style=\"color:#121317\">You will have a System Design Interview (1h) with our team members and a Leadership Interview (1,5h). Depending on your profile, we will decide which interview you will be invited to first. </span></p></li><li><p><span style=\"color:#121317\">Followed by an on-site meeting to get to know your team (1h)</span></p></li><li><p style=\"text-align:start;\"><span style=\"color:#121317\">Please note that after the interviews and before the offer stage, we\u2019ll conduct reference checks.</span></p><p style=\"min-height: 1.7em;\"></p></li></ol><p><em><span style=\"color:#121317\">Important note: In the current AI era, it's tempting to use technology to polish your interview performance. While we value your ambition, please do not use AI assistance during the screening process, so we can get to know the real person behind the resume.</span></em></p><p style=\"min-height: 1.7em;\"></p><p><em><span style=\"color:#000000\">Note: Contact by job agencies and recruiters will not be appreciated. Each recruiter or headhunter who approaches us agrees with a donation of \u20ac250 for Make-A-Wish.</span></em></p><p><em><span style=\"color:#000000\">At Channable, we strive to create and foster an environment of belonging and collaboration, and we believe in a diverse and inclusive team</span></em></p>",
+     "sharing_image": null,
+     "sharing_title": "Senior Engineering Manager - Core",
+     "sharing_description": "At Channable, we're building the future of eCommerce automation - and at the core of that vision is a world-class engineering organization. We're looking for a Senior Engineering Manager to join our C",
+     "locations_question": "What is your preferred work location?"
+    }
+   },
+   "options_phone": "required",
+   "employment_type_code": "fulltime_permanent",
+   "min_hours": 32,
+   "options_cv": "required",
+   "country": "Netherlands",
+   "postal_code": "3512 HL",
+   "locations_question": "What is your preferred work location?",
+   "experience_code": "senior_manager",
+   "education_code": "bachelor_degree",
+   "locations_question_required": true,
+   "guid": "ca4wn",
+   "state_name": "Utrecht",
+   "locations_question_type": "multiple_choice",
+   "options_cover_letter": "optional",
+   "description": "<p><span style=\"color:#000000\">At </span><strong><span style=\"color:#000000\">Channable</span></strong><span style=\"color:#000000\">, we're building the future of eCommerce automation - and at the core of that vision is a world-class engineering organization. We're looking for a </span><strong><span style=\"color:#000000\">Senior</span></strong><span style=\"color:#000000\"> </span><strong><span style=\"color:#000000\">Engineering Manager</span></strong><span style=\"color:#000000\"> to join our </span><strong><span style=\"color:#000000\">Core Group</span></strong><span style=\"color:#000000\">, where you'll play a key role in integrating eCommerce channels.<br></span></p><h4><strong><span style=\"color:#000000\">\ud83d\ude80 About the role:</span></strong></h4><p><span style=\"color:#000000\">As a Senior Engineering Manager in the Core domain, you will lead an engineering department consisting of 3 team leads (your direct reports) who manage ~11 individual contributors.</span></p><p><span style=\"color:#000000\">You\u2019ll be responsible for delivering maximum impact in the Core domain. You will partner up with an experienced Product Lead, with whom you will define and carry out a department vision, strategy, and roadmap. Engaged team leads and individual contributors are top of mind for you. You can learn more about the Core domain and its scope </span><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.channable.com/pricing\"><span style=\"color:#1155CC\">here</span></a></u><span style=\"color:#000000\">.</span></p><h4><strong><span style=\"color:#000000\">\ud83d\udee0 What you\u2019ll do:</span></strong></h4><ul><li><p><strong><span style=\"color:#000000\">Drive the Core roadmap</span></strong><span style=\"color:#000000\"> by balancing the overall Channable strategy and the Core's specific opportunities</span></p></li><li><p><strong><span style=\"color:#000000\">Quantify success </span></strong><span style=\"color:#000000\">by defining and measuring success metrics for the domain as well as team performance</span></p></li><li><p><strong><span style=\"color:#000000\">Mentor and coach</span></strong><span style=\"color:#000000\"> team leads to let them grow and excel at their jobs</span></p></li><li><p><span style=\"color:#000000\">Drive for </span><strong><span style=\"color:#000000\">high engineering standards</span></strong><span style=\"color:#000000\"> by implementing good software development practices and challenging the team to come up with good designs</span></p></li><li><p><strong><span style=\"color:#000000\">Improve and optimize processes</span></strong><span style=\"color:#000000\"> that hamper productivity and can be more lean</span></p></li><li><p><strong><span style=\"color:#000000\">Build a high-performance culture</span></strong><span style=\"color:#000000\"> through fostering accountability, being on top of performance management and focusing on employee engagement</span></p></li><li><p><strong><span style=\"color:#000000\">You work based on data when you can, and you ensure future decisions take data into account</span></strong></p></li></ul><h4><strong><span style=\"color:#000000\"><br>\ud83d\udca1 What we\u2019re looking for:</span></strong></h4><ul><li><p><span style=\"color:#000000\">Proven experience as an </span><strong><span style=\"color:#000000\">Engineering Manager </span></strong><span style=\"color:#000000\">leading team leads (preferred) or senior engineers</span></p></li><li><p><span style=\"color:#000000\">You have demonstrable experience in improving individual and team performance, as well as engagement</span></p></li><li><p><span style=\"color:#000000\">You have a history of </span><strong><span style=\"color:#000000\">being a software engineer</span></strong><span style=\"color:#000000\"> and know how to build high-quality software and the trade-offs that are to be made</span></p></li><li><p><span style=\"color:#000000\">Outstanding communication skills - you're just as comfortable talking to engineers as you are with stakeholders</span></p></li><li><p><span style=\"color:#000000\">A mindset focused on </span><strong><span style=\"color:#000000\">pragmatism and growth</span></strong><span style=\"color:#000000\"> - you care about setting a high standard for yourself and your team and you continue to reflect to become more productive with minimal technical debt</span></p></li></ul><p style=\"text-align:start;\"><span style=\"color:#000000\">Some </span><strong><span style=\"color:#000000\">practical things</span></strong><span style=\"color:#000000\"> we expect from you:</span></p><ul><li><p><span style=\"color:#000000\">You\u2019re available for at least 32 hours per week</span></p></li><li><p><span style=\"color:#000000\">You're willing to come to our Utrecht office for two days/week</span></p></li><li><p><span style=\"color:#000000\">You have a valid work permit, and you're located in the Netherlands<br></span></p><p style=\"min-height: 1.7em;\"></p></li></ul><p><em><span style=\"color:#000000\">Note: the official job title for this role within Channable is Engineering Manager.</span></em></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#000000\">Important note</span></strong><span style=\"color:#000000\">: we understand that studies show women may only apply for roles when they feel they meet 100% of the requirements; therefore, we strongly encourage you to apply even if you don't check every box, as we are looking for passionate individuals with potential and a willingness to grow.<br></span></p><h4><strong><span style=\"color:#000000\">Who are we?</span></strong></h4><p style=\"text-align:justify;\"><span style=\"color:#000000\">Channable was founded in 2014 in the heart of Utrecht. We are now a strong team of 320+ diverse individuals, and more than +40 nationalities.<br>Joining Channable means you\u2019re looking for a bit more than just a job. Diverse as we are, we all share our love for growth, to help, to take ownership, and create an awesome journey together. Feel free to take a further look at who we are</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.channable.com/culture\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.channable.com/culture\"><span style=\"color:#000000\">here</span></a></u><span style=\"color:#000000\"> and on our</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.instagram.com/wearechannable/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.instagram.com/wearechannable/\"><span style=\"color:#000000\">Instagram</span></a></u><span style=\"color:#000000\"> or</span><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/company/channable/mycompany/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/company/channable/mycompany/\"><span style=\"color:#000000\">LinkedIn</span></a></u><span style=\"color:#000000\">! Wanna get to know us even more? Give our</span><a rel=\"noopener\" target=\"_blank\" href=\"https://online.fliphtml5.com/qtfug/wxhm/#p=1\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://online.fliphtml5.com/qtfug/wxhm/#p=1\"><span style=\"color:#000000\">Culture Playbook</span></a></u><span style=\"color:#000000\"> a read.</span></p><h4><strong><span style=\"color:#000000\">What do we do?</span></strong></h4><p style=\"text-align:justify;\"><span style=\"color:#000000\">Channable is a fast-growing B2B SaaS platform that offers a fully integrated way to market your products online. We empower marketers and online businesses to manage, scale, and optimize their marketing.</span></p><p style=\"text-align:justify;\"><span style=\"color:#000000\">Want to read more about our development adventures? Then visit our inspiring tech blog:</span><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#1155CC\">https://tech.channable.com/</span></a></u></p><p style=\"text-align:justify;\"><span style=\"color:#000000\">And if this makes you enthusiastic, you can also take a look at some of our open-source work at</span><a rel=\"noopener\" target=\"_blank\" href=\"https://github.com/channable\"><span style=\"color:#000000\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://github.com/channable\"><span style=\"color:#1155CC\">https://github.com/channable</span></a></u><span style=\"color:#000000\"> to get a feeling of how we work together and what our code looks like.<br><br></span></p><h4><strong><span style=\"color:#000000\">\ud83c\udf1f Why Channable?</span></strong></h4><p><span style=\"color:#000000\">At Channable, you\u2019ll find a culture that values openness, craftsmanship, and collaboration. We invest in our people and give them the autonomy to drive meaningful change. You'll work on technical challenges that matter, with colleagues who care deeply about the product and each other.</span></p>",
+   "cover_image": null,
+   "min_hours_per_week": "32",
+   "close_at": null,
+   "remote": false,
+   "tags": [],
+   "careers_apply_url": "https://jobs.channable.com/o/senior-engineering-manager-core/c/new",
+   "salary": {
+    "max": "120000",
+    "min": "100000",
+    "period": "year",
+    "currency": "EUR"
+   },
+   "dynamic_fields": [],
+   "updated_at": "2026-11-13 08:41:11 UTC",
+   "careers_url": "https://jobs.channable.com/o/senior-engineering-manager-core",
+   "published_at": "2026-10-22 12:11:23 UTC",
+   "sharing_description": "At Channable, we're building the future of eCommerce automation - and at the core of that vision is a world-class engineering organization. We're looking for a Senior Engineering Manager to join our C",
+   "highlight": null,
+   "id": 2793226,
+   "state_code": "UT",
+   "category_code": "internet",
+   "slug": "senior-engineering-manager-core",
+   "mailbox_email": "job.ca4wn@channable.recruitee.com",
+   "locations": [
+    {
+     "id": 64463,
+     "name": "Utrecht",
+     "state": "Utrecht",
+     "country": "Netherlands",
+     "city": "Utrecht",
+     "translations": {
+      "en": {
+       "name": "Utrecht",
+       "city": "Utrecht",
+       "postal_code": "3512 HL",
+       "street": "Kromme Nieuwegracht 66",
+       "note": null
+      }
+     },
+     "country_code": "NL",
+     "state_code": "UT",
+     "postal_code": "3512 HL",
+     "street": "Kromme Nieuwegracht 66",
+     "note": null
+    }
+   ],
+   "max_hours_per_week": "40",
+   "hybrid": true,
+   "on_site": false,
+   "status": "published",
+   "title": "Senior Engineering Manager - Core",
+   "sharing_title": "Senior Engineering Manager - Core",
+   "location": "Utrecht, Utrecht, Netherlands",
+   "options_salutation": "off"
+  },
+  {
+   "position": 618,
+   "location_question_visible": false,
+   "created_at": "2026-10-19 13:02:56 UTC",
+   "options_title": "off",
+   "requirements": "<h4><span style=\"color:#121317\">The team:</span></h4><p><span style=\"color:#333333\">You will join the Creatives team, consisting of five more Backend engineers, two Frontend engineers, a Product Manager, and a UI/UX designer.&nbsp;</span></p><h4><span style=\"color:#121317\">Who are we?</span></h4><p><span style=\"color:#000000\">Channable was founded in 2014 in the heart of Utrecht and is a fast-growing B2B SaaS platform that offers a fully integrated way to market your products online. We empower marketers and online businesses to manage, scale, and optimize their marketing. We are now a strong team of 320+ diverse individuals from more than 40+ nationalities.</span></p><p><span style=\"color:#000000\">Joining Channable means you\u2019re looking for a bit more than just a job. Diverse as we are, we all share our love for growth, helping, taking ownership, and creating an awesome journey together. Feel free to take a further look at who we are here and on our Instagram or LinkedIn! Wanna get to know us even more? Give our</span><u><a rel=\"noopener\" target=\"_blank\" href=\"https://online.fliphtml5.com/qtfug/wxhm/#p=1\"><span style=\"color:#1155CC\"> Culture Playbook</span></a></u><span style=\"color:#000000\"> a read.</span></p><h4><span style=\"color:#121317\">Why Channable?</span></h4><p><span style=\"color:#000000\">At Channable, you\u2019ll find a culture that values openness, craftsmanship, and collaboration. We invest in our people and give them the autonomy to drive meaningful change. You'll work on technical challenges that matter, with colleagues who care deeply about the product and each other.<br></span></p><p style=\"text-align:justify;\"><span style=\"color:#121317\">Want to read more about our development adventures? Then visit our inspiring tech blog:</span><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#121317\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#121317\">https://tech.channable.com/</span></a></u></p><p style=\"text-align:justify;\"><span style=\"color:#121317\">And if this makes you enthusiastic, you can also take a look at some of our open-source work at</span><a rel=\"noopener\" target=\"_blank\" href=\"https://github.com/channable\"><span style=\"color:#121317\"> </span>https://github.com/channable</a><span style=\"color:#121317\"> to get a feeling of how we work together and what our code looks like.</span><br></p><h4><span style=\"color:#121317\">More benefits:</span><span style=\"color:#434343\">&nbsp;</span></h4><ul><li><p><span style=\"color:#000000\">Annual L&amp;D budget of \u20ac1000 to spend on your professional growth.</span></p></li><li><p><span style=\"color:#000000\">Company-wide performance bonus, up to 10% of your annual salary, determined yearly by our founders based on financial planning and targets.</span></p></li><li><p><span style=\"color:#000000\">Stock Appreciation Rights: senior employees can financially profit from Channable\u2019s success.</span></p></li><li><p><span style=\"color:#000000\">26 vacation days + 2 reload days based on 40 hours, with the possibility of buying up to 5 extra vacation days per year</span></p></li><li><p><span style=\"color:#000000\">Are you going to become a parent? Enjoy 5 weeks of 100% paid partner leave!</span></p></li><li><p><span style=\"color:#000000\">Commuting to our office? Choose between an NS Business Card or a \u20ac0.25/km travel allowance for alternative transport.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">Work from our office in central Utrecht at least 2 days a week, and from home for the rest (we'll provide the gear and a budget for extra supplies). Plus, enjoy flexible working hours with a morning start window between 8:00 AM and 10:00 AM.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">We offer a 3-week-long workcation; and an additional 3 weeks if you live as an expat in the Netherlands!</span></p></li><li><p><span style=\"color:#000000\">Your well-being matters: we offer a discounted Urban Sports Club subscription and anonymous access to OpenUp psychologists and resources.</span></p></li><li><p><span style=\"color:#000000\">Fresh daily lunch: enjoy fresh meals prepared Monday to Thursday by our in-house Chef (fully catering to vegan, vegetarian, and gluten-free diets). On Fridays, we switch it up by ordering in tasty sandwiches and salads.</span></p></li><li><p><span style=\"color:#000000\">Additional working conditions include massages, even personal training sessions at our Channagym, video games, an in-office bar, and many more!</span></p></li><li><p><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channable-channaweek-workculture-activity-7426540961326895105-EXff?utm_source=share&utm_medium=member_desktop&rcm=ACoAAASoXJgBHdq4CVsQCH0PpnYcTQNs3ymnPIk\"><span style=\"color:#1155CC\">Channaweek</span></a></u><span style=\"color:#000000\"> &amp;</span><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channaweekend-teambuilding-employee-activity-7472609865060978688-4yrx?utm_source=share&utm_medium=member_desktop&rcm=ACoAABZ4BZEBIP93wvMbEFJl-McVwLtU2nhZoao\"><span style=\"color:#1155CC\"> Channaweekend:</span></a><span style=\"color:#1155CC\"> </span></u><span style=\"color:#000000\">connect with your global colleagues at our annual team gathering in Utrecht, and pack your bags for Channaweekend, our annual company-wide getaway.&nbsp;</span></p></li></ul><p><br></p><h4><strong><span style=\"color:#121317\">How can you introduce yourself to us?</span></strong></h4><p><span style=\"color:#121317\">Are you interested? To ensure your application reaches the right team quickly, please submit it in English directly through our careers page by clicking the \u201cApply\u201d button. Applications submitted via email won\u2019t be considered.</span><span style=\"color:#333333\"> </span><span style=\"color:#121317\">We</span><span style=\"color:#000000\"> look forward to hearing from you as soon as possible!</span></p><p><span style=\"color:#121317\">Interview steps:</span></p><ol><li><p><span style=\"color:#121317\">If it's a match, Ioana (Tech Talent Acquisition Partner)&nbsp; will get in touch with you for an introductory call (25 minutes)</span></p></li><li><p><span style=\"color:#121317\">Then you are going to have a tech interview with the team members (1h)</span></p></li><li><p><span style=\"color:#121317\">For senior candidates, we schedule a system design as well&nbsp;(1h)</span></p></li><li><p><span style=\"color:#121317\">After that, we will schedule a culture and role fit interview with the Creative Team Lead and one more colleague (1h)</span></p></li></ol><p><span style=\"color:#121317\">When we don\u2019t have enough information, we might ask you to work on a short assignment before your tech interview. <br>Please note that after the interviews and before the offer stage, we\u2019ll conduct reference checks.</span></p><p><br><span style=\"color:#000000\">Important note: We know that in the current AI era, it's tempting to use technology to polish your interview performance. While we value your ambition, please do not use AI assistance during the first screening,&nbsp; so we can get to know the real person behind the resume.<br></span></p><p><em><span style=\"color:#000000\">Note: Contact from job agencies and recruiters will not be appreciated. Each recruiter or headhunter who approaches us agrees with a donation of \u20ac250 to Make-A-Wish.</span></em></p><p><em><span style=\"color:#000000\">At Channable, we strive to create and foster an environment of belonging and collaboration, and we believe in diverse and inclusive teams</span></em><br></p>",
+   "country_code": "NL",
+   "sharing_image": null,
+   "options_photo": "off",
+   "open_questions": [
+    {
+     "id": 4448303,
+     "position": 1,
+     "options": {},
+     "required": true,
+     "body": "How did you find out about Channable?",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "How did you find out about Channable?"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4448304,
+     "position": 2,
+     "options": {},
+     "required": true,
+     "body": "Do you have EU citizenship or a valid work permit for the Netherlands? Or do you need sponsorship from us?",
+     "kind": "single_choice",
+     "translations": {
+      "en": {
+       "body": "Do you have EU citizenship or a valid work permit for the Netherlands? Or do you need sponsorship from us?"
+      }
+     },
+     "open_question_options": [
+      {
+       "id": 6852829,
+       "position": 0,
+       "body": "EU citizenship ",
+       "translations": {
+        "en": {
+         "body": "EU citizenship "
+        }
+       }
+      },
+      {
+       "id": 6852830,
+       "position": 1,
+       "body": "Valid work permit",
+       "translations": {
+        "en": {
+         "body": "Valid work permit"
+        }
+       }
+      },
+      {
+       "id": 6852831,
+       "position": 2,
+       "body": "I need sponsorship",
+       "translations": {
+        "en": {
+         "body": "I need sponsorship"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": 4448312,
+     "position": 3,
+     "options": {},
+     "required": false,
+     "body": "If you selected valid work permit, please specify which type ",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "If you selected valid work permit, please specify which type "
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4448305,
+     "position": 4,
+     "options": {},
+     "required": true,
+     "body": "Where do you live? (City)",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "Where do you live? (City)"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4448306,
+     "position": 5,
+     "options": {},
+     "required": true,
+     "body": "I confirm my availability for at least 32 hours per week, with a minimum of 2 days spent in the Utrecht office",
+     "kind": "boolean",
+     "translations": {
+      "en": {
+       "body": "I confirm my availability for at least 32 hours per week, with a minimum of 2 days spent in the Utrecht office"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4448313,
+     "position": 6,
+     "options": {
+      "currency": "EUR"
+     },
+     "required": true,
+     "body": "Please provide your monthly gross salary expectations",
+     "kind": "salary",
+     "translations": {
+      "en": {
+       "body": "Please provide your monthly gross salary expectations"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4448308,
+     "position": 7,
+     "options": {},
+     "required": false,
+     "body": "Which one of our company values resonates the most with you and why?",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "Which one of our company values resonates the most with you and why?"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4448310,
+     "position": 8,
+     "options": {
+      "length": 120
+     },
+     "required": false,
+     "body": "Want to impress us even more? Take your chance to introduce yourself to us (max. 2 mins)!\n\n",
+     "kind": "video",
+     "translations": {
+      "en": {
+       "body": "Want to impress us even more? Take your chance to introduce yourself to us (max. 2 mins)!\n\n"
+      }
+     },
+     "open_question_options": []
+    }
+   ],
+   "max_hours": 40,
+   "department": "Engineering",
+   "city": "Utrecht",
+   "company_name": "Channable",
+   "translations": {
+    "en": {
+     "description": "<h4><span style=\"color:#121317\">What\u2019s in it for you (to start with):</span></h4><ul><li><p><span style=\"color:#121317\">Gross monthly salary ranging from \u20ac 3.600 to \u20ac 5.700 based on a 40-hour work week. This salary range reflects our career framework. Your final role level will be determined throughout the recruitment process, based on alignment with this framework</span></p></li><li><p><span style=\"color:#121317\">8% holiday allowance - 8% of your yearly salary, which is paid together with your May salary</span></p></li><li><p><span style=\"color:#121317\">Saving for old age - we have a savings scheme for old age, which can accrue up to 5% of your monthly salary, or you can get an additional +2.5% to your monthly base salary.</span></p></li></ul><p><span style=\"color:#121317\">And many more benefits that you can read about at the bottom of the job description!</span></p><h4><span style=\"color:#121317\"><br>Your challenges:</span></h4><p><span style=\"color:#121317\">The Creatives team works on and is responsible for our Image Editor and related image-processing features. <br>You will be working on the backend and sometimes a little bit on the frontend of a complex distributed web application. Our tool provides several different services, written in </span><strong><span style=\"color:#121317\">Haskell, Python, and Rust.</span></strong></p><p><span style=\"color:#121317\">In this position, you will be responsible for the architecture, development, and maintenance of new and old image-related features in our application. An important aspect of our work is scaling our services to the next level, so we can handle another order of magnitude increase in throughput while keeping our app fast and responsive. To give you a sense of scale: a couple hundred millions of images are inspected, transformed and created by our services every day.</span></p><p style=\"min-height: 1.7em;\"></p><ul><li><p><span style=\"color:#121317\">Plan and shape the future of the Creatives suite of features with our tight-knit team</span></p></li><li><p><span style=\"color:#121317\">Design, develop, and test new product features</span></p></li><li><p><span style=\"color:#121317\">Collaborate with and review PRs of other team members</span></p></li><li><p><span style=\"color:#121317\">Improve the reliability and robustness of our application</span></p></li><li><p><span style=\"color:#121317\">Work on scalability and performance improvements</span></p></li><li><p><span style=\"color:#121317\">Collaborate with our other product and platform teams to integrate image-manipulating features with other parts of our tool.</span></p></li></ul><p><span style=\"color:#121317\">Our Stack includes: Haskell, Python, Rust, PostgreSQL, TypeScript, React, Ansible, Terraform, Prometheus. And we run all of our infrastructure on Google Cloud Platform.</span></p><p style=\"min-height: 1.7em;\"></p><h4><span style=\"color:#121317\">Who are you?</span></h4><ul><li><p><span style=\"color:#121317\">You have good programming skills in Haskell (or a similar typed functional language)</span></p></li><li><p><span style=\"color:#121317\">You are familiar with other programming languages and polyglot programming: we regularly need to make modifications in services written in other languages (especially Python and Rust) as well</span></p></li><li><p><span style=\"color:#121317\">You have at least 1 year of professional software engineering experience&nbsp;</span></p></li><li><p><span style=\"color:#121317\">You have experience in tuning and scaling a big application</span></p></li><li><p><span style=\"color:#121317\">You have experience with web development, web technologies, and APIs</span></p></li><li><p><span style=\"color:#121317\">Familiarity with SQL and relational databases, preferably Postgres</span></p></li><li><p><span style=\"color:#121317\">Good working knowledge of Linux, git, and the command line.</span></p></li></ul><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#121317\">Nice to have: </span></strong></p><ul><li><p><span style=\"color:#121317\">Knowledge of Haskell libraries like warp, conduit, async, servant, aeson, effectful</span></p></li><li><p><span style=\"color:#121317\">Knowledge of Rust and its ecosystem</span></p></li><li><p><span style=\"color:#121317\">Prior experience in image processing</span></p></li><li><p><span style=\"color:#121317\">Some knowledge of TypeScript/React, which we use in our WYSIWYG Image Editor</span></p></li><li><p><span style=\"color:#121317\">A passion to provide value to customers and figuring out the 'question behind the question'.</span></p></li></ul><p><span style=\"color:#121317\">Practical requirements:</span></p><ul><li><p><span style=\"color:#121317\">EU citizenship or a valid work permit for the Netherlands; you are preferably already living in the Netherlands</span></p></li><li><p><span style=\"color:#121317\">Available for at least 32 hours a week, with two days spent at the Utrecht office.</span></p></li></ul><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#121317\">Important note:</span></strong><span style=\"color:#121317\"> we understand that studies show women may only apply for roles when they feel they meet 100% of the requirements; therefore, we strongly encourage you to apply even if you don't check every box, as we are looking for passionate individuals with potential and a willingness to grow.</span></p>",
+     "title": "Software Engineer - Creatives Team",
+     "highlight": null,
+     "requirements": "<h4><span style=\"color:#121317\">The team:</span></h4><p><span style=\"color:#333333\">You will join the Creatives team, consisting of five more Backend engineers, two Frontend engineers, a Product Manager, and a UI/UX designer.&nbsp;</span></p><h4><span style=\"color:#121317\">Who are we?</span></h4><p><span style=\"color:#000000\">Channable was founded in 2014 in the heart of Utrecht and is a fast-growing B2B SaaS platform that offers a fully integrated way to market your products online. We empower marketers and online businesses to manage, scale, and optimize their marketing. We are now a strong team of 320+ diverse individuals from more than 40+ nationalities.</span></p><p><span style=\"color:#000000\">Joining Channable means you\u2019re looking for a bit more than just a job. Diverse as we are, we all share our love for growth, helping, taking ownership, and creating an awesome journey together. Feel free to take a further look at who we are here and on our Instagram or LinkedIn! Wanna get to know us even more? Give our</span><u><a rel=\"noopener\" target=\"_blank\" href=\"https://online.fliphtml5.com/qtfug/wxhm/#p=1\"><span style=\"color:#1155CC\"> Culture Playbook</span></a></u><span style=\"color:#000000\"> a read.</span></p><h4><span style=\"color:#121317\">Why Channable?</span></h4><p><span style=\"color:#000000\">At Channable, you\u2019ll find a culture that values openness, craftsmanship, and collaboration. We invest in our people and give them the autonomy to drive meaningful change. You'll work on technical challenges that matter, with colleagues who care deeply about the product and each other.<br></span></p><p style=\"text-align:justify;\"><span style=\"color:#121317\">Want to read more about our development adventures? Then visit our inspiring tech blog:</span><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#121317\"> </span></a><u><a rel=\"noopener\" target=\"_blank\" href=\"https://tech.channable.com/\"><span style=\"color:#121317\">https://tech.channable.com/</span></a></u></p><p style=\"text-align:justify;\"><span style=\"color:#121317\">And if this makes you enthusiastic, you can also take a look at some of our open-source work at</span><a rel=\"noopener\" target=\"_blank\" href=\"https://github.com/channable\"><span style=\"color:#121317\"> </span>https://github.com/channable</a><span style=\"color:#121317\"> to get a feeling of how we work together and what our code looks like.</span><br></p><h4><span style=\"color:#121317\">More benefits:</span><span style=\"color:#434343\">&nbsp;</span></h4><ul><li><p><span style=\"color:#000000\">Annual L&amp;D budget of \u20ac1000 to spend on your professional growth.</span></p></li><li><p><span style=\"color:#000000\">Company-wide performance bonus, up to 10% of your annual salary, determined yearly by our founders based on financial planning and targets.</span></p></li><li><p><span style=\"color:#000000\">Stock Appreciation Rights: senior employees can financially profit from Channable\u2019s success.</span></p></li><li><p><span style=\"color:#000000\">26 vacation days + 2 reload days based on 40 hours, with the possibility of buying up to 5 extra vacation days per year</span></p></li><li><p><span style=\"color:#000000\">Are you going to become a parent? Enjoy 5 weeks of 100% paid partner leave!</span></p></li><li><p><span style=\"color:#000000\">Commuting to our office? Choose between an NS Business Card or a \u20ac0.25/km travel allowance for alternative transport.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">Work from our office in central Utrecht at least 2 days a week, and from home for the rest (we'll provide the gear and a budget for extra supplies). Plus, enjoy flexible working hours with a morning start window between 8:00 AM and 10:00 AM.&nbsp;</span></p></li><li><p><span style=\"color:#000000\">We offer a 3-week-long workcation; and an additional 3 weeks if you live as an expat in the Netherlands!</span></p></li><li><p><span style=\"color:#000000\">Your well-being matters: we offer a discounted Urban Sports Club subscription and anonymous access to OpenUp psychologists and resources.</span></p></li><li><p><span style=\"color:#000000\">Fresh daily lunch: enjoy fresh meals prepared Monday to Thursday by our in-house Chef (fully catering to vegan, vegetarian, and gluten-free diets). On Fridays, we switch it up by ordering in tasty sandwiches and salads.</span></p></li><li><p><span style=\"color:#000000\">Additional working conditions include massages, even personal training sessions at our Channagym, video games, an in-office bar, and many more!</span></p></li><li><p><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channable-channaweek-workculture-activity-7426540961326895105-EXff?utm_source=share&utm_medium=member_desktop&rcm=ACoAAASoXJgBHdq4CVsQCH0PpnYcTQNs3ymnPIk\"><span style=\"color:#1155CC\">Channaweek</span></a></u><span style=\"color:#000000\"> &amp;</span><u><a rel=\"noopener\" target=\"_blank\" href=\"https://www.linkedin.com/posts/channable_channaweekend-teambuilding-employee-activity-7472609865060978688-4yrx?utm_source=share&utm_medium=member_desktop&rcm=ACoAABZ4BZEBIP93wvMbEFJl-McVwLtU2nhZoao\"><span style=\"color:#1155CC\"> Channaweekend:</span></a><span style=\"color:#1155CC\"> </span></u><span style=\"color:#000000\">connect with your global colleagues at our annual team gathering in Utrecht, and pack your bags for Channaweekend, our annual company-wide getaway.&nbsp;</span></p></li></ul><p><br></p><h4><strong><span style=\"color:#121317\">How can you introduce yourself to us?</span></strong></h4><p><span style=\"color:#121317\">Are you interested? To ensure your application reaches the right team quickly, please submit it in English directly through our careers page by clicking the \u201cApply\u201d button. Applications submitted via email won\u2019t be considered.</span><span style=\"color:#333333\"> </span><span style=\"color:#121317\">We</span><span style=\"color:#000000\"> look forward to hearing from you as soon as possible!</span></p><p><span style=\"color:#121317\">Interview steps:</span></p><ol><li><p><span style=\"color:#121317\">If it's a match, Ioana (Tech Talent Acquisition Partner)&nbsp; will get in touch with you for an introductory call (25 minutes)</span></p></li><li><p><span style=\"color:#121317\">Then you are going to have a tech interview with the team members (1h)</span></p></li><li><p><span style=\"color:#121317\">For senior candidates, we schedule a system design as well&nbsp;(1h)</span></p></li><li><p><span style=\"color:#121317\">After that, we will schedule a culture and role fit interview with the Creative Team Lead and one more colleague (1h)</span></p></li></ol><p><span style=\"color:#121317\">When we don\u2019t have enough information, we might ask you to work on a short assignment before your tech interview. <br>Please note that after the interviews and before the offer stage, we\u2019ll conduct reference checks.</span></p><p><br><span style=\"color:#000000\">Important note: We know that in the current AI era, it's tempting to use technology to polish your interview performance. While we value your ambition, please do not use AI assistance during the first screening,&nbsp; so we can get to know the real person behind the resume.<br></span></p><p><em><span style=\"color:#000000\">Note: Contact from job agencies and recruiters will not be appreciated. Each recruiter or headhunter who approaches us agrees with a donation of \u20ac250 to Make-A-Wish.</span></em></p><p><em><span style=\"color:#000000\">At Channable, we strive to create and foster an environment of belonging and collaboration, and we believe in diverse and inclusive teams</span></em><br></p>",
+     "sharing_image": null,
+     "sharing_title": "Software Engineer - Creatives Team",
+     "sharing_description": "What\u2019s in it for you (to start with): Gross monthly salary ranging from \u20ac 3.600 to \u20ac 5.700 based on a 40-hour work week. This salary range reflects our career framework. Your final role level will be ",
+     "locations_question": "What is your preferred work location?"
+    }
+   },
+   "options_phone": "required",
+   "employment_type_code": "fulltime_permanent",
+   "min_hours": 32,
+   "options_cv": "required",
+   "country": "Netherlands",
+   "postal_code": "3512 HL",
+   "locations_question": "What is your preferred work location?",
+   "experience_code": "mid_level",
+   "education_code": "bachelor_degree",
+   "locations_question_required": true,
+   "guid": "casp4",
+   "state_name": "Utrecht",
+   "locations_question_type": "multiple_choice",
+   "options_cover_letter": "optional",
+   "description": "<h4><span style=\"color:#121317\">What\u2019s in it for you (to start with):</span></h4><ul><li><p><span style=\"color:#121317\">Gross monthly salary ranging from \u20ac 3.600 to \u20ac 5.700 based on a 40-hour work week. This salary range reflects our career framework. Your final role level will be determined throughout the recruitment process, based on alignment with this framework</span></p></li><li><p><span style=\"color:#121317\">8% holiday allowance - 8% of your yearly salary, which is paid together with your May salary</span></p></li><li><p><span style=\"color:#121317\">Saving for old age - we have a savings scheme for old age, which can accrue up to 5% of your monthly salary, or you can get an additional +2.5% to your monthly base salary.</span></p></li></ul><p><span style=\"color:#121317\">And many more benefits that you can read about at the bottom of the job description!</span></p><h4><span style=\"color:#121317\"><br>Your challenges:</span></h4><p><span style=\"color:#121317\">The Creatives team works on and is responsible for our Image Editor and related image-processing features. <br>You will be working on the backend and sometimes a little bit on the frontend of a complex distributed web application. Our tool provides several different services, written in </span><strong><span style=\"color:#121317\">Haskell, Python, and Rust.</span></strong></p><p><span style=\"color:#121317\">In this position, you will be responsible for the architecture, development, and maintenance of new and old image-related features in our application. An important aspect of our work is scaling our services to the next level, so we can handle another order of magnitude increase in throughput while keeping our app fast and responsive. To give you a sense of scale: a couple hundred millions of images are inspected, transformed and created by our services every day.</span></p><p style=\"min-height: 1.7em;\"></p><ul><li><p><span style=\"color:#121317\">Plan and shape the future of the Creatives suite of features with our tight-knit team</span></p></li><li><p><span style=\"color:#121317\">Design, develop, and test new product features</span></p></li><li><p><span style=\"color:#121317\">Collaborate with and review PRs of other team members</span></p></li><li><p><span style=\"color:#121317\">Improve the reliability and robustness of our application</span></p></li><li><p><span style=\"color:#121317\">Work on scalability and performance improvements</span></p></li><li><p><span style=\"color:#121317\">Collaborate with our other product and platform teams to integrate image-manipulating features with other parts of our tool.</span></p></li></ul><p><span style=\"color:#121317\">Our Stack includes: Haskell, Python, Rust, PostgreSQL, TypeScript, React, Ansible, Terraform, Prometheus. And we run all of our infrastructure on Google Cloud Platform.</span></p><p style=\"min-height: 1.7em;\"></p><h4><span style=\"color:#121317\">Who are you?</span></h4><ul><li><p><span style=\"color:#121317\">You have good programming skills in Haskell (or a similar typed functional language)</span></p></li><li><p><span style=\"color:#121317\">You are familiar with other programming languages and polyglot programming: we regularly need to make modifications in services written in other languages (especially Python and Rust) as well</span></p></li><li><p><span style=\"color:#121317\">You have at least 1 year of professional software engineering experience&nbsp;</span></p></li><li><p><span style=\"color:#121317\">You have experience in tuning and scaling a big application</span></p></li><li><p><span style=\"color:#121317\">You have experience with web development, web technologies, and APIs</span></p></li><li><p><span style=\"color:#121317\">Familiarity with SQL and relational databases, preferably Postgres</span></p></li><li><p><span style=\"color:#121317\">Good working knowledge of Linux, git, and the command line.</span></p></li></ul><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#121317\">Nice to have: </span></strong></p><ul><li><p><span style=\"color:#121317\">Knowledge of Haskell libraries like warp, conduit, async, servant, aeson, effectful</span></p></li><li><p><span style=\"color:#121317\">Knowledge of Rust and its ecosystem</span></p></li><li><p><span style=\"color:#121317\">Prior experience in image processing</span></p></li><li><p><span style=\"color:#121317\">Some knowledge of TypeScript/React, which we use in our WYSIWYG Image Editor</span></p></li><li><p><span style=\"color:#121317\">A passion to provide value to customers and figuring out the 'question behind the question'.</span></p></li></ul><p><span style=\"color:#121317\">Practical requirements:</span></p><ul><li><p><span style=\"color:#121317\">EU citizenship or a valid work permit for the Netherlands; you are preferably already living in the Netherlands</span></p></li><li><p><span style=\"color:#121317\">Available for at least 32 hours a week, with two days spent at the Utrecht office.</span></p></li></ul><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"color:#121317\">Important note:</span></strong><span style=\"color:#121317\"> we understand that studies show women may only apply for roles when they feel they meet 100% of the requirements; therefore, we strongly encourage you to apply even if you don't check every box, as we are looking for passionate individuals with potential and a willingness to grow.</span></p>",
+   "cover_image": null,
+   "min_hours_per_week": "32",
+   "close_at": null,
+   "remote": false,
+   "tags": [],
+   "careers_apply_url": "https://jobs.channable.com/o/software-engineer-creatives-team/c/new",
+   "salary": {
+    "max": "5700",
+    "min": "3600",
+    "period": "month",
+    "currency": "EUR"
+   },
+   "dynamic_fields": [],
+   "updated_at": "2026-11-30 10:02:52 UTC",
+   "careers_url": "https://jobs.channable.com/o/software-engineer-creatives-team",
+   "published_at": "2026-10-20 09:26:03 UTC",
+   "sharing_description": "What\u2019s in it for you (to start with): Gross monthly salary ranging from \u20ac 3.600 to \u20ac 5.700 based on a 40-hour work week. This salary range reflects our career framework. Your final role level will be ",
+   "highlight": null,
+   "id": 2789218,
+   "state_code": "UT",
+   "category_code": "engineering",
+   "slug": "software-engineer-creatives-team",
+   "mailbox_email": "job.casp4@channable.recruitee.com",
+   "locations": [
+    {
+     "id": 64463,
+     "name": "Utrecht",
+     "state": "Utrecht",
+     "country": "Netherlands",
+     "city": "Utrecht",
+     "translations": {
+      "en": {
+       "name": "Utrecht",
+       "city": "Utrecht",
+       "postal_code": "3512 HL",
+       "street": "Kromme Nieuwegracht 66",
+       "note": null
+      }
+     },
+     "country_code": "NL",
+     "state_code": "UT",
+     "postal_code": "3512 HL",
+     "street": "Kromme Nieuwegracht 66",
+     "note": null
+    }
+   ],
+   "max_hours_per_week": "40",
+   "hybrid": true,
+   "on_site": false,
+   "status": "published",
+   "title": "Software Engineer - Creatives Team",
+   "sharing_title": "Software Engineer - Creatives Team",
+   "location": "Utrecht, Utrecht, Netherlands",
+   "options_salutation": "off"
+  }
+ ]
+}

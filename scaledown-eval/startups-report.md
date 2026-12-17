@@ -1,0 +1,53 @@
+# Startups pipeline: ScaleDown checks (2026-12-17)
+
+All items are real (Google News RSS, TechCrunch, Crunchbase News, HN Algolia, yc-oss, public X results). The labels below were set by hand.
+
+## Triage: what kind of item is this? (`classify`, 4 labels)
+**Sample:** 60 random news items and 20 Hacker News items.
+
+| | Result |
+|---|---|
+| Funding precision | about 0.96: 2 errors out of roughly 52 items labelled funding |
+| Funding recall | about 0.98: 1 miss |
+
+**The two false funding labels:**
+- a "European $40M rounds" roundup article;
+- a hiring post.
+
+**The miss:** "Nadella backs startup …", labelled other at p = 0.63.
+
+**Other errors:**
+- A big-company product launch (a pharma antibiotic) was labelled a startup launch.
+- 4 real "Who is hiring" comments scored below 0.5 and would have been dropped.
+  - **Fix shipped:** Launch HN and Who-is-hiring items keep the kind their thread already gives them.
+
+Round (pre-seed / seed / Series A / later) comes from the words in the headline when they are present, which are ground truth. ScaleDown decides only when the text doesn't say.
+
+## Facts (`extract`: 2 calls per item; local money / country checks)
+**Sample:** 19 kept news / X companies, checked against their headlines.
+
+- **Names:** 19 of 19 right after two fixes.
+  - "SpaceX alum raises …" no longer becomes SpaceX.
+  - "Retail Data Startup CenterCheck" becomes CenterCheck.
+- **Amounts:** before the fix, 4 were missed ("$7-MM", "$15.5-million" and rupee amounts).
+  - **Fixed:** the parser now handles hyphens and "MM". Amounts in rupees, euros, pounds or Canadian dollars mark the company as non-US.
+- **Non-US filter:** caught 31 of the first 816 items. Two slipped through ("Australian", "Rs … Cr"); both were fixed and covered by tests.
+
+## People
+- **YC companies:** founders come from the company's YC page, which is allowed by robots.txt. On the first run, a public LinkedIn search for "Operon" had matched people at an unrelated company with the same name.
+  - **Fix shipped:** public LinkedIn search runs only when no trusted source (YC, SEC, news article, company site) names anyone. Trusted people are emailed first.
+- **Emails:** 5 of 5 enriched contacts got an Icypeas "ultra_sure" email through Composio (free at the moment).
+
+## Emails
+- The 3 drafts I read end to end all passed the quality gate: 89–114 words, no banned phrasing, no exclamation marks.
+- Every specific in them is sourced:
+  - the funding fact comes from the headline or post;
+  - the "what they build" line is ScaleDown's summary of their site or their YC one-liner;
+  - the Brag Bank line is your entry's own words;
+  - the hiring line appears only when a role was read.
+- One email per company by default, so co-founders don't receive copy-pasted messages.
+
+## Not used, and why
+- **`/v1/batches`:** a 2-item batch took about 45 s, and the output endpoint timed out at 120 s. It is off by default (`startups.use_batches`), with a realtime fallback.
+- **The `toolcall` enrichment router:** not built. The fixed order (free sources first, paid only when allowed) covers the same steps.
+- **SEC Form D:** the parser and filters are covered by tests on a recorded filing. It runs live once you set `SEC_CONTACT_EMAIL`.

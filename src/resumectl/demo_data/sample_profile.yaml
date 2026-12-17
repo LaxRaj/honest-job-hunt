@@ -1,0 +1,105 @@
+contact:
+  name: Jordan Rivera
+  email: jordan.rivera@example.com
+  phone: (555) 010-4477
+  location: San Francisco, CA
+  links:
+    github: https://github.com/jrivera-dev
+    linkedin: https://www.linkedin.com/in/jordan-rivera-eng
+career_narrative: |
+  Full-stack engineer leaning AI/infra. Wants a founding or early engineer role at a
+  Series A AI startup; strongest at 0-to-1 builds that touch customers directly.
+skills_inventory:
+  Languages: [Python, TypeScript, SQL, Go]
+  AI/ML: [LLM orchestration, RAG, pgvector, Evals, OpenAI API, Anthropic API]
+  Backend & Infra: [FastAPI, Postgres, Redis, Celery, Docker, AWS (ECS, S3, Lambda), Terraform]
+  Frontend: [React, Next.js, Tailwind]
+education:
+  - institution: University of California, Davis
+    degree: B.S.
+    field_of_study: Computer Science
+    location: Davis, CA
+    start_date: 2018-09
+    end_date: 2022-06
+    gpa: '3.7'
+    details: [Dean's List (6 quarters)]
+brags:
+  - id: acme-checkout-2025
+    entry_type: experience
+    organization: Acme Commerce
+    title: Software Engineer II
+    location: San Francisco, CA
+    start_date: 2024-02
+    end_date: Present
+    raw_dump: |
+      worked on the checkout service, made it faster and fixed a lot of the payment retry bugs.
+      also did on-call.
+    context_problem: Checkout API p99 latency hit 1.9s during sales; duplicate charges from naive payment retries caused ~40 support tickets per week.
+    technical_mechanisms:
+      - Idempotency keys stored in Redis with 24h TTL on the Stripe charge path
+      - Moved tax + inventory calls to parallel asyncio.gather fan-out
+      - Postgres covering index on orders(cart_id, status)
+    metrics_and_proxies:
+      - p99 checkout latency 1.9s -> 420ms
+      - duplicate-charge tickets ~40/wk -> ~2/wk
+      - 3.1M checkouts/month through the service
+    business_impact: Black Friday ran with zero checkout incidents; support cost for payment issues dropped sharply.
+    ownership_level: owned checkout reliability end-to-end; on-call primary for payments
+    defensibility_notes:
+      - Can whiteboard the idempotency key scheme and why the 24h TTL matches Stripe's retry window.
+    signal_completeness: {}
+  - id: acme-support-copilot-2025
+    entry_type: experience
+    organization: Acme Commerce
+    title: Software Engineer II
+    location: San Francisco, CA
+    start_date: 2024-02
+    end_date: Present
+    raw_dump: built an internal AI tool for the support team that drafts replies. people liked it.
+    context_problem: Support reps hand-searched 600+ help-center articles to answer order questions.
+    technical_mechanisms:
+      - RAG over help-center + order history using pgvector and a hybrid BM25 reranker
+      - Eval harness of 220 labeled tickets run in CI on every prompt change
+    metrics_and_proxies:
+      - ~16 hrs/wk saved across a 12-rep pilot team
+      - 71% of drafts sent with minor or no edits
+      - shipped pilot in 10 days
+    business_impact: Pilot expanded to the full 45-person support org.
+    ownership_level: sole architect & builder
+    defensibility_notes: []
+    signal_completeness: {}
+  - id: ledgerlite-2023
+    entry_type: experience
+    organization: LedgerLite (YC W22)
+    title: Software Engineer
+    location: Remote
+    start_date: 2022-07
+    end_date: 2024-01
+    raw_dump: early engineer at a fintech startup. did bank integrations and the reconciliation stuff.
+    context_problem: Month-end reconciliation for SMB customers was a manual CSV process taking finance teams ~3 days.
+    technical_mechanisms:
+      - Plaid + direct bank-feed ingestion workers on Celery
+      - Fuzzy transaction matcher (amount/date windows + merchant normalization)
+    metrics_and_proxies:
+      - auto-matched 92% of transactions
+      - onboarded 140 SMB customers
+    business_impact: Reconciliation became a paid add-on that closed 3 design-partner deals.
+    ownership_level: 'engineer #3; owned the reconciliation product'
+    defensibility_notes: []
+    signal_completeness: {}
+  - id: evalkit-oss-2024
+    entry_type: project
+    organization: evalkit (open source)
+    title: Creator & Maintainer
+    start_date: 2024-05
+    end_date: Present
+    raw_dump: side project, a small library for running llm evals in pytest
+    context_problem: ''
+    technical_mechanisms:
+      - pytest plugin that snapshots LLM outputs and scores them with rubric graders
+    metrics_and_proxies:
+      - 1.2k GitHub stars
+    business_impact: ''
+    ownership_level: sole author
+    defensibility_notes: []
+    signal_completeness: {}
