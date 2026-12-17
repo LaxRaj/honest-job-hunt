@@ -160,14 +160,28 @@ def draft(store: JobStore, prefs, profile, limit: int = 15, log=lambda m: None) 
     from ..integrations import composio
 
     rep = DraftReport()
+    account = prefs.gmail_account
+    if account and composio.available():   # drafts saved before Gmail was linked: put them in Gmail now
+        for o in db.outreach_rows(store):
+            if o["gmail_draft_id"] or o["status"] != "drafted" or not o["to_email"]:
+                continue
+            try:
+                gid = create_gmail_draft(Email(o["subject"], o["body"], "", o["to_email"], None, []), account)
+            except composio.ComposioError as err:
+                log(f"gmail draft failed for {o['name']}: {str(err)[:150]}")
+                continue
+            if gid:
+                with store.db:
+                    store.db.execute("UPDATE startup_outreach SET gmail_draft_id=? WHERE id=?", (gid, o["id"]))
+                rep.in_gmail += 1
     room = max(0, min(limit, prefs.daily_drafts - db.drafted_today(store)))
     if not room:
-        log(f"daily cap reached ({prefs.daily_drafts} drafts today)")
+        if db.drafted_today(store) >= prefs.daily_drafts:
+            log(f"daily cap reached ({prefs.daily_drafts} drafts today)")
         return rep
     dnc = {d.lower() for d in prefs.do_not_contact}
     rows = [s for s in db.listing(store, ["enriched"]) if s["name"].lower() not in dnc and (s.get("domain") or "") not in dnc]
     rows.sort(key=lambda s: -(s.get("fit_score") or 0))
-    account = prefs.gmail_account
     if account is None:
         log("No Gmail account set (startups.gmail_account): drafts are saved here only. Link your Gmail with "
             "`composio link gmail`, then set the account id.")
