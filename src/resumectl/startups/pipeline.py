@@ -32,6 +32,11 @@ KIND_LABELS = [
     {"name": "hiring", "rubric": "Is this a startup describing the roles it is hiring for?"},
     {"name": "other", "rubric": "Is this about something else, such as a fund raising money, an acquisition, earnings or general news?"},
 ]
+ISSUER_LABELS = [
+    {"name": "tech_startup", "rubric": "Is this a young technology or science startup, such as software, AI, hardware, biotech or a health or fintech product?"},
+    {"name": "vehicle", "rubric": "Is this an investment fund, holding company, real estate or property vehicle?"},
+    {"name": "traditional", "rubric": "Is this a traditional business, such as mining, energy, a restaurant, retail store, bank or public company?"},
+]
 ROUND_LABELS = [
     {"name": "pre_seed", "rubric": "Is this a pre-seed round?"},
     {"name": "seed", "rubric": "Is this a seed round?"},
@@ -219,8 +224,20 @@ def find(store: JobStore, prefs, sources: Optional[list[str]] = None, log: Log =
             db.add_person(store, sid, p["name"], p.get("title", ""), "other", source=it.source)
         rep.kept += 1
 
-    # structured sources: facts are already known
-    for it in [i for i in fresh if i.structured.get("name") or i.structured.get("form_d")]:
+    # structured sources: facts are already known. Form D filings get one ScaleDown check: is this a tech startup?
+    structured = [i for i in fresh if i.structured.get("name") or i.structured.get("form_d")]
+    filings = [i for i in structured if "form_d" in i.structured]
+    if filings:
+        try:
+            kinds = sd.classify_many([i.text[:1200] for i in filings], ISSUER_LABELS, purpose="startups: issuer")
+            not_tech = {id(i) for i, k in zip(filings, kinds) if not (k.top == "tech_startup" and k.score("tech_startup") >= 0.5)}
+        except sd.ScaleDownError:
+            not_tech = set()
+        for i in filings:
+            if id(i) in not_tech:
+                rep.drop("filing: not a tech startup")
+        structured = [i for i in structured if id(i) not in not_tech]
+    for it in structured:
         st = it.structured
         if "form_d" in st:
             f = st["form_d"]

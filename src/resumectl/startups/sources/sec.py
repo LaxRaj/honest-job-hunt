@@ -9,6 +9,7 @@ Fair use: at most 10 requests per second (we stay well under).
 from __future__ import annotations
 
 import os
+import re
 import time
 import xml.etree.ElementTree as ET
 from datetime import date, timedelta
@@ -80,9 +81,17 @@ def parse_form_d(xml_text: str) -> Optional[dict]:
     }
 
 
+CORP = re.compile(r"\b(inc|incorporated|corp|corporation|pbc|co)\.?$", re.I)
+NOT_STARTUP_NAME = re.compile(r"\b(llc|l\.l\.c|lp|l\.p|llp|plc|fund|trust|holdings?|partners|capital|ventures|realty|"
+                              r"properties|apartments|mines?|mining|oil|gas|petroleum|reit|spv|bancorp|bank)\b", re.I)
+
+
 def keep(f: dict, min_usd: int = 250_000, max_usd: int = 30_000_000, since: Optional[str] = None) -> bool:
     if not f or f["is_amendment"] or not f["name"]:
         return False
+    name = f["name"].strip().rstrip(",")
+    if NOT_STARTUP_NAME.search(name) or not CORP.search(name):
+        return False   # Seed / Series A startups are almost always corporations; LLCs / funds / mines are vehicles
     if f["industry"].lower() in NOT_STARTUPS:
         return False
     amt = f["amount_sold"] or 0
