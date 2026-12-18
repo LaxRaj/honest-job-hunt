@@ -79,15 +79,18 @@ def headline(profile) -> str:
 
 def pick_brag(profile, s: dict) -> tuple[Optional[str], Optional[str]]:
     """(brag id, verbatim line). ScaleDown scores up to 20 of your entries against what the company builds."""
-    entries = [b for b in profile.brags if b.entry_type in ("experience", "project")][:20]
-    if not entries:
-        return None, None
+    from .vet import brag_ok
 
     def line(b) -> str:
         """Your entry's own words: what you built (first mechanism) and one result (first metric), nothing added."""
         mech = _clip(b.technical_mechanisms[0], 130) if b.technical_mechanisms else ""
         metric = _clip(b.metrics_and_proxies[0], 70) if b.metrics_and_proxies else ""
         return "; ".join(lc_first(x) for x in (mech, metric) if x) or b.title
+
+    # only entries whose own words read cleanly in an email (not "python", not "AWS: I built a whole ...")
+    entries = [b for b in profile.brags if b.entry_type in ("experience", "project") and brag_ok(line(b))][:20]
+    if not entries:
+        return None, None
 
     text = f"{s['name']} builds: {s.get('building') or 'unknown'}. Tech: {', '.join(s.get('tech') or [])[:300]}. " \
            f"Hiring: {', '.join(s.get('hiring_roles') or [])[:200]}"
@@ -239,12 +242,22 @@ def draft(store: JobStore, prefs, profile, limit: int = 15, log=lambda m: None) 
         for p in ppl:
             if store.db.execute("SELECT 1 FROM startup_outreach WHERE person_id=?", (p["id"],)).fetchone():
                 continue
-            e = compose(s, p, profile, loose)
+            from .vet import text_problems, vet
+
+            v = vet(s, p, prefs)        # the sanitation layer: every fact re-checked against its sources
+            if not v.ok:
+                rep.held.append(f"{s['name']}/{p['name']}: {'; '.join(v.reasons)}")
+                db.update(store, s["id"], status="held", note="; ".join(v.reasons)[:500])
+                break
+            e = compose(v.s, p, profile, loose)
             if not e.to or e.to.lower() in used or e.to.lower() in bad:
                 continue
-            if e.problems:
-                rep.held.append(f"{s['name']}/{p['name']}: {'; '.join(e.problems)}")
+            probs = e.problems + text_problems(e.body)
+            if probs:
+                rep.held.append(f"{s['name']}/{p['name']}: {'; '.join(probs)}")
                 continue
+            for f in v.fixes:
+                log(f"{s['name']}: {f}")
             gid = None
             if account and composio.available():
                 from .gmail_sync import already_in_gmail
@@ -267,3 +280,50 @@ def draft(store: JobStore, prefs, profile, limit: int = 15, log=lambda m: None) 
         if made:
             db.update(store, s["id"], status="drafted")
     return rep
+
+
+def revet(store: JobStore, prefs, profile, delete: bool = False, redo: bool = False, log=lambda m: None) -> list[dict]:
+    """Run the sanitation layer over drafts that haven't been sent.
+
+    blocked   a fact failed (wrong company, not early-stage, not US, unknown role): with delete=True the Gmail draft is
+              removed and the company is held with the reason
+    outdated  facts are fine but the cleaned email reads differently (round added, non-engineering role dropped, ...):
+              with redo=True the Gmail draft is removed so `startups draft` writes the clean version
+    Only drafts this tool created are touched; nothing is ever sent."""
+    from ..integrations import composio
+    from .vet import text_problems, vet
+
+    out = []
+    for o in db.outreach_rows(store):
+        if o["status"] != "drafted":
+            continue
+        s = db.get(store, o["startup_id"])
+        p = next(x for x in db.people(store, o["startup_id"]) if x["id"] == o["person_id"])
+        v = vet(s, p, prefs)
+        changes: list[str] = []
+        if v.ok:
+            e = compose(v.s, p, profile, prefs.allow_unverified_emails)
+            v.reasons += text_problems(e.body)
+            if e.body.strip() != o["body"].strip():
+                changes = v.fixes or ["wording (Brag Bank line)"]
+        state = "blocked" if v.reasons else "outdated" if changes else "ok"
+        row = {"id": o["id"], "company": s["name"], "to": o["to_email"], "state": state, "reasons": v.reasons,
+               "changes": changes, "removed": False}
+        if (state == "blocked" and delete) or (state == "outdated" and redo):
+            gid = o["gmail_draft_id"]
+            if gid and gid not in ("existing", "created"):
+                try:
+                    composio.execute("GMAIL_DELETE_DRAFT", {"draft_id": gid}, account=prefs.gmail_account)
+                except composio.ComposioError as err:
+                    log(f"could not delete the Gmail draft to {o['to_email']}: {str(err)[:120]}")
+                    out.append(row)
+                    continue
+            with store.db:   # off the books: a clean version can be drafted again
+                store.db.execute("DELETE FROM startup_outreach WHERE id=?", (o["id"],))
+            if state == "blocked":
+                db.update(store, s["id"], status="held", note="; ".join(v.reasons)[:500])
+            else:
+                db.update(store, s["id"], status="enriched", note=None)
+            row["removed"] = True
+        out.append(row)
+    return out

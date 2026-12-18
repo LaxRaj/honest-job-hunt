@@ -97,6 +97,34 @@ def draft(limit: int = typer.Option(15, help="Max drafts this run (also capped p
         console.print(f"[yellow]held back:[/] {h}")
 
 
+@startups_app.command("vet")
+def vet_cmd(delete: bool = typer.Option(False, "--delete", help="Remove blocked drafts from Gmail and hold those companies"),
+            redo: bool = typer.Option(False, "--redo", help="Also replace outdated drafts with their cleaned version")) -> None:
+    """Re-check unsent drafts with the sanitation layer (wrong company, not early-stage, not US, unknown role,
+    unsourced wording). Read-only unless --delete / --redo; nothing is ever sent."""
+    from .cli_jobs import open_store
+    from .startups.email import draft as run_draft, revet
+
+    settings, prefs = _setup(False)
+    profile = _load_profile(settings)
+    with guarded(), open_store(settings) as st:
+        rows = revet(st, prefs.startups, profile, delete=delete, redo=redo, log=_say)
+        style = {"ok": "[green]ok[/]      ", "blocked": "[red]blocked[/] ", "outdated": "[yellow]outdated[/]"}
+        for r in rows:
+            console.print(f"{style[r['state']]} {r['company']} → {r['to']}" + ("  [dim](removed from Gmail)[/]" if r["removed"] else ""))
+            for why in r["reasons"] + r["changes"]:
+                console.print(f"           [dim]{why}[/]")
+        n = {k: sum(r["state"] == k for r in rows) for k in ("ok", "blocked", "outdated")}
+        console.print(f"{n['ok']} clean, {n['blocked']} blocked, {n['outdated']} outdated.")
+        if redo and any(r["removed"] and r["state"] == "outdated" for r in rows):
+            rep = run_draft(st, prefs.startups, profile, log=_say)
+            console.print(f"[green]✓[/] redrafted {rep.drafted} clean email(s), {rep.in_gmail} in Gmail.")
+            for h in rep.held:
+                console.print(f"[yellow]held back:[/] {h}")
+        elif not (delete or redo) and (n["blocked"] or n["outdated"]):
+            console.print("`resumectl startups vet --delete` removes blocked drafts; add `--redo` to replace outdated ones.")
+
+
 @startups_app.command("sync")
 def sync_cmd(days: int = typer.Option(30, help="Look back this many days in Gmail")) -> None:
     """Read your Gmail: mark bounced addresses (never emailed again) and drafts you sent. Reads only; sends nothing."""

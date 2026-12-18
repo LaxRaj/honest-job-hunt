@@ -256,6 +256,7 @@ resumectl startups enrich    # site, what they build, tech, open roles, founders
 resumectl startups draft     # personal emails → your Gmail drafts (daily cap; nothing is sent)
 resumectl startups run       # all three
 resumectl startups sync      # read Gmail: mark bounced addresses and the drafts you sent
+resumectl startups vet       # re-check unsent drafts; --delete removes blocked ones, --redo replaces outdated ones
 resumectl startups list | show NAME | skip NAME | dnc NAME
 ```
 
@@ -284,6 +285,7 @@ Every specific in an email has a source. A slot without one is dropped.
 - Emails come from the company site, the Icypeas finder via Composio (free at the moment) or the company's email pattern. As a last resort they are guessed and labelled as guesses.
 - **Only confirmed addresses get a draft:** printed on the company's own site, or verified by Icypeas. In the first live run, 5 of 7 guessed addresses bounced and none of the 8 verified ones did; bounces hurt your Gmail's sender reputation. `startups.allow_unverified_emails: true` turns guesses back on.
 - **Only people who work there:** a draft goes to a founder, CTO, engineering lead or recruiter, and never to someone whose title names another employer ("CEO - Skyroot Aerospace" for a different company). People who weren't named by a trusted source (YC page, Form D, the article) also pass a ScaleDown check that the title is about this company, not a testimonial, advisor or same-name person.
+- **Sanitation layer (`startups/vet.py`):** every draft is re-checked against its sources just before it's written. It is held back when the website we found describes a different business than the funding news (ScaleDown classify), the company isn't early-stage (Series B+, or a Form D filer that registered with the SEC years ago), there's a concrete non-US signal (a country LinkedIn subdomain, "mn" / crore / CAD wording, a non-US location), or the contact's role is unknown. It cleans what it can without inventing: round and amount are recounted from the headlines (hiring-post salaries ignored), "led by X" stays only when a source says so, a fragment becomes "X works on ...", only an engineering role is named, only well-formed Brag Bank lines are quoted, and the final text is checked for None / placeholders / doubled words.
 - **Bounces and duplicates:** every `draft` run first reads Gmail (`startups sync`). Bounced addresses are flagged and never used again, sent drafts are marked `sent`, and no draft is created when Gmail already has a draft or sent mail to that address.
 
 **Setup:**

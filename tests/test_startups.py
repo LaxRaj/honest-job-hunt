@@ -311,3 +311,65 @@ def test_dashboard_costs_split_by_provider_and_process(tmp_path):
     procs = {p["name"]: p for p in d["processes"]}
     assert set(procs) == {"Startup outreach", "Job applications"} and procs["Startup outreach"]["usd"] == 0.056
     assert d["since"] == "2026-12-16" and d["units"]["drafts"] == 0
+
+
+def _prefs(**kw):
+    return Preferences().startups.model_copy(update=kw)
+
+
+def test_vet_blocks_wrong_company_non_us_old_filers_and_unknown_roles(fakes):
+    from resumectl.startups.vet import vet
+
+    founder = {"name": "Dana Doe", "title": "Co-founder & CTO", "kind": "cto", "linkedin_url": "https://www.linkedin.com/in/dana"}
+    # the site describes another business than the news -> held
+    fakes(lambda path, body: (200, {"top_label": "different", "scores": {"same": 0.05, "different": 0.95}}))
+    s = {"name": "Parachute", "domain": "parachutehealth.com", "round": "seed", "building": "Parachute builds DME ordering for clinicians",
+         "sources": [{"kind": "news", "quote": "Legal AI startup Parachute raises $2.98M seed to target smaller firms"}]}
+    v = vet(s, founder, _prefs())
+    assert not v.ok and "different company" in v.reasons[0]
+
+    fakes(lambda path, body: (200, {"top_label": "same", "scores": {"same": 0.9, "different": 0.1}}))
+    india = {**s, "name": "Kello", "building": "Kello builds AI recruiting",
+             "sources": [{"kind": "news", "quote": "Kello raises $3.7 mn seed funding led by Peak XV"}]}
+    assert "not US" in vet(india, founder, _prefs()).reasons[0]
+    br = {**founder, "linkedin_url": "https://br.linkedin.com/in/x"}
+    assert "br.linkedin.com" in vet({**india, "sources": [{"kind": "news", "quote": "Jumpad raises $2.6M in seed funding"}]}, br, _prefs()).reasons[0]
+    assert vet(india, founder, _prefs(countries=[])).ok          # anywhere allowed -> fine
+
+    onfleet = {"name": "Onfleet, Inc.", "round": "undisclosed", "amount_usd": 6_500_000,
+               "sources": [{"kind": "sec", "quote": "Onfleet, Inc.: Form D, $6,500,000",
+                            "url": "https://www.sec.gov/Archives/edgar/data/1690616/000169061626000003/"}]}
+    r = vet(onfleet, {"name": "Cory Woolf", "title": "Executive Officer", "kind": "founder"}, _prefs()).reasons
+    assert any("registered with the SEC years ago" in x for x in r) and any("Executive Officer" in x for x in r)
+
+
+def test_vet_cleans_wording_from_sources_only(fakes):
+    from resumectl.startups.vet import building_sentence, eng_role, recount_funding, vet
+
+    fakes(lambda path, body: (200, {"top_label": "same", "scores": {"same": 0.9}}))
+    s = {"name": "Neuralwatt", "round": "undisclosed", "amount_usd": 7_000_000, "investors": ["a16z"],
+         "building": "The company builds energy-efficient AI inference",
+         "hiring_roles": ["Head of Commercialization", "Member of Technical Staff, Datacenter Systems"],
+         "sources": [{"kind": "news", "quote": "Neuralwatt Raises $7-MM Seed Round for Data Center Power Software"},
+                     {"kind": "news", "quote": "Neuralwatt Raises $7M Seed to Expand AI Power Software Deployment"},
+                     {"kind": "hn", "quote": "Neuralwatt | SF | Senior Engineer | $160K-$200K"}]}
+    v = vet(s, {"name": "Scott C", "title": "Co-founder, CTO", "kind": "cto"}, _prefs())
+    assert v.ok and v.s["round"] == "seed" and v.s["amount_usd"] == 7_000_000          # HN salary ignored
+    assert v.s["investors"] == []                                                       # no source says "led by a16z"
+    assert v.s["building"] == "Neuralwatt builds energy-efficient AI inference"
+    assert v.s["hiring_roles"] == ["Member of Technical Staff, Datacenter Systems"]
+    assert eng_role(["Sales Agent", "Growth Marketer"]) is None
+    assert building_sentence({"name": "Multifactor", "building": "Zero-trust auth for AI agents."}) == "Multifactor works on zero-trust auth for AI agents"
+    assert building_sentence({"name": "fliptexts", "building": "Flip builds an AI money manager"}) is None
+    assert recount_funding({"sources": [{"kind": "news", "quote": "X raises seed round led by Y"}]}) == ("seed", None)
+
+
+def test_brag_and_text_checks():
+    from resumectl.startups.vet import brag_ok, display_name, text_problems
+
+    assert not brag_ok("python; helped 4 members reduce taxes")
+    assert not brag_ok("AWS: I built a whole bartar marketplace for on-campus services")
+    assert brag_ok("multi-step AI agent with designed tool-use schema, prompt chain; led 12+ pairing sessions")
+    assert display_name("Onfleet, Inc.") == "Onfleet"
+    assert text_problems("Hi Ann,\n\nCongrats on None's round.") and text_problems("We build build tools.")
+    assert not text_problems("Hi Ann,\n\nCongrats on Acme's $4M seed round. From what I read: Acme builds robots.\n\ngithub.com/x · site.pro")

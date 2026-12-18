@@ -62,3 +62,14 @@ Round (pre-seed / seed / Series A / later) comes from the words in the headline 
   - `startups sync` reads Gmail bounces and sent mail;
   - a draft is skipped when Gmail already has one for that address;
   - one draft per address, ever.
+
+## Second live run (2026-12-18): sanitation layer
+- 11 drafts, all to Icypeas-verified addresses (no bounces expected). A read-through found:
+  - 1 wrong company: legal-AI "Parachute" matched to parachutehealth.com;
+  - 1 established company from a Form D: Onfleet;
+  - 4 non-US companies: Brazil, India ×2, Canada;
+  - non-engineering roles in the hiring line: "Sales Agent", "Head of Commercialization", "Senior Product Designer";
+  - an unsourced "led by";
+  - fragments in the "what they build" line.
+- `startups vet` on the same 11: **6 blocked** (exactly the wrong-company / not-early / non-US ones), **4 outdated** (cleaned wording), 1 clean.
+- ScaleDown's US judgement sits near 0.35 when a site doesn't say where the company is. It now blocks only below 0.15, or alongside a concrete signal.
