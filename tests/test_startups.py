@@ -423,3 +423,26 @@ def test_enrich_holds_company_before_contact_lookup(fakes, tmp_path, monkeypatch
         row = db.get(st, sid)
     assert r["held"] and row["status"] == "held" and "early-stage" in row["note"]
     assert not any(c.startswith("ICYPEAS") for c in calls)           # no email lookups spent on a held company
+
+
+def test_roundup_headlines_and_open_raises(fakes):
+    from resumectl.startups.vet import recount_funding, vet_company
+
+    akara = {"name": "Akara", "sources": [{"kind": "news", "quote": "Akara Raises $5.5M | CareLumi Closes Oversubscribed $2.5M Pre-Seed Round"}]}
+    assert recount_funding(akara) == (None, 5_500_000)                 # the pre-seed belongs to CareLumi
+    fakes(sd_judge())
+    night = {"name": "Nightrush", "round": "seed", "amount_usd": 2_000_000, "sources": [{"kind": "news",
+             "quote": "Nightrush to Host Dec. 15 Investor Webinar on AI Hospitality Marketplace and $2 Million Seed Round"}]}
+    assert any("may not be closed" in r for r in vet_company(night, _prefs()).reasons)
+    fakes(sd_judge(decide={"closed": 0.1}))
+    done = {"name": "Acme", "round": "seed", "sources": [{"kind": "news", "quote": "Acme announces $3M seed round"}]}
+    assert any("already raised" in r for r in vet_company(done, _prefs()).reasons)
+
+
+def test_round_named_only_when_a_headline_says_it(fakes):
+    from resumectl.startups.vet import vet_company
+
+    fakes(sd_judge())
+    akara = {"name": "Akara", "round": "pre_seed", "amount_usd": 5_500_000,
+             "sources": [{"kind": "news", "quote": "Akara Raises $5.5M | CareLumi Closes Oversubscribed $2.5M Pre-Seed Round"}]}
+    assert vet_company(akara, _prefs()).s["round"] == "undisclosed"

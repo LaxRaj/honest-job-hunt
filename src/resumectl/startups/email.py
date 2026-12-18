@@ -293,7 +293,28 @@ def revet(store: JobStore, prefs, profile, delete: bool = False, redo: bool = Fa
     from ..integrations import composio
     from .vet import vet, vet_email
 
+    import json as _json
+
+    from .vet import vet_company
+
     out = []
+    # companies enriched before the sanitation layer existed (or by an older run): company checks now
+    for c in db.listing(store, ["enriched"]):
+        try:
+            done = "vet" in _json.loads(c.get("fit_json") or "{}")
+        except ValueError:
+            done = False
+        if done:
+            continue
+        vc = vet_company(c, prefs)
+        fit = {**(_json.loads(c.get("fit_json") or "{}") if c.get("fit_json") else {}),
+               "vet": {k: v for k, v in vc.checks.items() if v is not None}}
+        if vc.ok:
+            db.update(store, c["id"], fit_json=_json.dumps(fit))
+        else:
+            db.update(store, c["id"], status="held", note="; ".join(vc.reasons)[:500], fit_json=_json.dumps(fit))
+            out.append({"id": None, "company": c["name"], "to": "(no draft yet)", "state": "blocked", "reasons": vc.reasons,
+                        "changes": [], "removed": False})
     for o in db.outreach_rows(store):
         if o["status"] != "drafted":
             continue

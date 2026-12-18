@@ -114,10 +114,14 @@ def vet_cmd(delete: bool = typer.Option(False, "--delete", help="Remove blocked 
             console.print(f"{style[r['state']]} {r['company']} → {r['to']}" + ("  [dim](removed from Gmail)[/]" if r["removed"] else ""))
             for why in r["reasons"] + r["changes"]:
                 console.print(f"           [dim]{why}[/]")
-        n = {k: sum(r["state"] == k for r in rows) for k in ("ok", "blocked", "outdated")}
-        console.print(f"{n['ok']} clean, {n['blocked']} blocked, {n['outdated']} outdated.")
-        if redo and any(r["removed"] and r["state"] == "outdated" for r in rows):
-            rep = run_draft(st, prefs.startups, profile, log=_say)
+        drafts = [r for r in rows if r["id"] is not None]
+        n = {k: sum(r["state"] == k for r in drafts) for k in ("ok", "blocked", "outdated")}
+        held = sum(r["id"] is None for r in rows)
+        console.print(f"Drafts: {n['ok']} clean, {n['blocked']} blocked, {n['outdated']} outdated."
+                      + (f" {held} enriched compan{'y' if held == 1 else 'ies'} held before drafting." if held else ""))
+        redone = sum(r["removed"] and r["state"] == "outdated" for r in drafts)
+        if redo and redone:   # rewrite only what was removed; no new companies get drafted here
+            rep = run_draft(st, prefs.startups, profile, limit=redone, log=_say)
             console.print(f"[green]✓[/] redrafted {rep.drafted} clean email(s), {rep.in_gmail} in Gmail.")
             for h in rep.held:
                 console.print(f"[yellow]held back:[/] {h}")

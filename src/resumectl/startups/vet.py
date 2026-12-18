@@ -64,10 +64,24 @@ def display_name(name: str) -> str:
 FUNDING_WORDS = re.compile(r"\b(rais\w*|seed|pre-?seed|series\s+[a-h]|round|funding|funded|financing|backed|led by|form d)\b", re.I)
 
 
+NOT_CLOSED = re.compile(r"\b(webinar|crowdfund\w*|wefunder|republic\.com|startengine|reg(ulation)? cf|seeking|"
+                        r"to raise|plans? to raise|raising|looking to raise|aims to raise|opens? (its )?round|invest(ment)? opportunity)\b", re.I)
+
+
+def _segment(quote: str, name: str) -> str:
+    """The part of a roundup headline about this company ("Akara Raises $5.5M | CareLumi Closes $2.5M Pre-Seed")."""
+    parts = [p.strip() for p in re.split(r"\s[|•·;]\s|\s[-–—]\s(?=[A-Z][\w.]+ (?:raises|closes|secures|lands|nabs))", quote) if p.strip()]
+    if len(parts) < 2:
+        return quote
+    key = display_name(name).lower()
+    mine = [p for p in parts if key and key in p.lower()]
+    return " ".join(mine) if mine else quote
+
+
 def _quotes(s: dict) -> list[str]:
-    """Source lines that talk about the raise (news, X, Form D). Hiring posts are left out: their dollar amounts are
-    salaries, not rounds."""
-    return [x.get("quote") or "" for x in s.get("sources") or []
+    """Source lines that talk about the raise (news, X, Form D), cut down to the part about this company. Hiring posts
+    are left out: their dollar amounts are salaries, not rounds."""
+    return [_segment(x.get("quote") or "", s.get("name") or "") for x in s.get("sources") or []
             if x.get("quote") and x.get("kind") in ("news", "x", "sec", "fundable") and FUNDING_WORDS.search(x["quote"])]
 
 
@@ -228,12 +242,15 @@ def sd_company(s: dict) -> dict[str, Any]:
         "own_raise": {"type": "noul", "instructions": "Do the sources say this company itself raised money or joined an "
                                                       "accelerator (not a fund, an acquisition, or another company's news)?"},
         "country": {"type": "choice", "criteria": COUNTRY},
+        "closed": {"type": "noul", "instructions": "Do the sources say the company has already raised or closed this money "
+                                                   "(not still raising it, crowdfunding, or inviting investors to a webinar)?"},
     }
     try:
         a = sd.decide(company_state(s), qs, purpose="startups: vet company")
     except sd.ScaleDownError:
         return {}
     return {"early": (a.get("early") or {}).get("noul"), "own_raise": (a.get("own_raise") or {}).get("noul"),
+            "closed": (a.get("closed") or {}).get("noul"),
             "country": (a.get("country") or {}).get("choice"), "country_p": (a.get("country") or {}).get("confidence")}
 
 
@@ -279,6 +296,7 @@ def sd_email(s: dict, body: str) -> dict[str, Optional[float]]:
 # ScaleDown judgements block only when clearly negative: they back the rules, not replace them.
 EARLY_MIN, OWN_RAISE_MIN, COUNTRY_CONF, PERSON_MIN, CLEAN_MIN, BUILD_MIN = 0.2, 0.2, 0.6, 0.25, 0.33, 0.35
 SUPPORTED_MIN = {"funding": 0.45, "product": 0.45, "roles": 0.45}
+CLOSED_MIN = 0.2
 
 
 def vet_company(s: dict, prefs, use_sd: bool = True) -> Vetted:
@@ -293,6 +311,10 @@ def vet_company(s: dict, prefs, use_sd: bool = True) -> Vetted:
     if rnd and rnd != c.get("round"):
         v.fixes.append(f"round {c.get('round')} -> {rnd} (from the headlines)")
         c["round"] = rnd
+    elif not rnd and _quotes(s) and c.get("round") not in (None, "undisclosed"):
+        # an email names a round only when a headline about this company says it
+        v.fixes.append(f"dropped the round '{c.get('round')}' (no headline about {display_name(s['name'])} states it)")
+        c["round"] = "undisclosed"
     if amt and amt != c.get("amount_usd"):
         v.fixes.append(f"amount {c.get('amount_usd')} -> {amt} (from the headlines)")
         c["amount_usd"] = amt
@@ -310,6 +332,12 @@ def vet_company(s: dict, prefs, use_sd: bool = True) -> Vetted:
         v.reasons.append(f"ScaleDown: not an early-stage startup (p={j['early']:.2f})")
     if j.get("own_raise") is not None and j["own_raise"] < OWN_RAISE_MIN and kinds & {"news", "x"}:
         v.reasons.append(f"ScaleDown: the news isn't about this company raising money (p={j['own_raise']:.2f})")
+    if kinds & {"news", "x"}:
+        open_raise = [q for q in _quotes(s) if NOT_CLOSED.search(q)]
+        if open_raise:
+            v.reasons.append(f"the raise may not be closed yet: '{open_raise[0][:90]}'")
+        elif j.get("closed") is not None and j["closed"] < CLOSED_MIN:
+            v.reasons.append(f"ScaleDown: the sources don't say the money was already raised (p={j['closed']:.2f})")
     if prefs.countries == ["US"]:
         sig = non_us_signals(s, {})
         if j.get("country") == "outside" and (j.get("country_p") or 0) >= COUNTRY_CONF:
