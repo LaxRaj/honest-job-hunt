@@ -53,6 +53,7 @@ class Vetted:
     reasons: list[str] = field(default_factory=list)     # why it was held back
     fixes: list[str] = field(default_factory=list)       # what was cleaned
     s: dict[str, Any] = field(default_factory=dict)      # the cleaned company record used for the email
+    checks: dict[str, Any] = field(default_factory=dict) # ScaleDown judgements, for the dashboard and tuning
 
 
 def display_name(name: str) -> str:
@@ -160,11 +161,36 @@ def building_sentence(s: dict) -> Optional[str]:
     return f"{name} works on {b[0].lower()}{b[1:]}"
 
 
-def eng_role(roles: list[str]) -> Optional[str]:
-    for r in roles or []:
-        if ENG_ROLE.search(r) and not NOT_ENG_ROLE.search(r):
-            return r
-    return None
+ROLE_LABELS = [
+    {"name": "engineering", "rubric": "A software, AI/ML, data, infrastructure, research or other engineering / technical "
+                                      "role that an engineer would apply for"},
+    {"name": "other", "rubric": "A sales, marketing, design, operations, clinical, support, finance or business role"},
+]
+BUILD_LABELS = [
+    {"name": "clear", "rubric": "Says concretely what product or service the company builds, and ideally for whom"},
+    {"name": "vague", "rubric": "A slogan, a vague claim, a fragment, or not about the company's product"},
+]
+
+
+def eng_role(roles: list[str], use_sd: bool = False) -> Optional[str]:
+    """The first engineering role. Local keywords first; with use_sd, ScaleDown (classify) must agree too."""
+    cands = [r for r in roles or [] if ENG_ROLE.search(r) and not NOT_ENG_ROLE.search(r)]
+    if not cands or not use_sd:
+        return cands[0] if cands else None
+    try:
+        res = sd.classify_many(cands[:20], ROLE_LABELS, purpose="startups: vet roles")
+    except sd.ScaleDownError:
+        return cands[0]
+    return next((r for r, c in zip(cands, res) if c.score("engineering") >= 0.6), None)
+
+
+def building_clear(sentence: Optional[str]) -> Optional[float]:
+    if not sentence:
+        return None
+    try:
+        return sd.classify(sentence, BUILD_LABELS, purpose="startups: vet building").score("clear")
+    except sd.ScaleDownError:
+        return None
 
 
 def brag_ok(line: Optional[str]) -> bool:
@@ -180,18 +206,89 @@ def brag_ok(line: Optional[str]) -> bool:
     return not re.search(r"\b(I|I'm|my|whole)\b", body)
 
 
-def vet(s: dict, person: dict, prefs) -> Vetted:
-    """Check one company + contact before an email is written. Returns the cleaned record or the reasons to hold."""
-    from .pipeline import works_elsewhere
-    from .email import CONTACT_KINDS
+COUNTRY = {"us": "The text says or clearly implies the company is based in the United States",
+           "outside": "The text says or clearly implies the company is based outside the United States",
+           "unclear": "The text does not say where the company is based"}
 
+
+def company_state(s: dict) -> str:
+    heads = " | ".join(_quotes(s)[:4]) or " | ".join((x.get("quote") or "") for x in (s.get("sources") or [])[:3])
+    amt = f"${s['amount_usd']:,}" if s.get("amount_usd") else "undisclosed"
+    return (f"COMPANY: {display_name(s['name'])} ({s.get('domain') or 'no website'})\nSOURCES: {heads}\n"
+            f"ROUND: {s.get('round') or 'unknown'}, amount {amt}; investors: {', '.join(s.get('investors') or []) or 'not named'}\n"
+            f"LOCATION: {s.get('location') or 'not stated'}\nWEBSITE SAYS: {s.get('building') or 'nothing read'}\n"
+            f"TECH: {', '.join((s.get('tech') or [])[:12]) or 'unknown'}")
+
+
+def sd_company(s: dict) -> dict[str, Any]:
+    """One ScaleDown Decisions request with three questions about the company. {} when ScaleDown is unavailable."""
+    qs = {
+        "early": {"type": "noul", "instructions": "Is this a young, early-stage startup (pre-seed, seed or Series A), "
+                                                  "not an established, public or later-stage company?"},
+        "own_raise": {"type": "noul", "instructions": "Do the sources say this company itself raised money or joined an "
+                                                      "accelerator (not a fund, an acquisition, or another company's news)?"},
+        "country": {"type": "choice", "criteria": COUNTRY},
+    }
+    try:
+        a = sd.decide(company_state(s), qs, purpose="startups: vet company")
+    except sd.ScaleDownError:
+        return {}
+    return {"early": (a.get("early") or {}).get("noul"), "own_raise": (a.get("own_raise") or {}).get("noul"),
+            "country": (a.get("country") or {}).get("choice"), "country_p": (a.get("country") or {}).get("confidence")}
+
+
+def sd_person(s: dict, person: dict) -> Optional[float]:
+    """P(this person currently works at the company in a founding / leadership / engineering role)."""
+    state = (f"{company_state(s)}\nPERSON: {person.get('name')}, title: {person.get('title') or 'not given'}; "
+             f"found via: {person.get('source') or 'unknown'}; LinkedIn: {person.get('linkedin_url') or 'none'}")
+    try:
+        a = sd.decide(state, {"works_here": {"type": "noul", "instructions":
+                      "Is this person currently a founder, executive or engineering leader at this company (not an "
+                      "investor, advisor, customer, or someone at a different company with a similar name)?"}},
+                      purpose="startups: vet contact")
+    except sd.ScaleDownError:
+        return None
+    return (a.get("works_here") or {}).get("noul")
+
+
+CLAIMS = {"funding": re.compile(r"Congrats on|recently raised"), "product": re.compile(r"From what I read"),
+          "roles": re.compile(r"hiring for")}
+
+
+def sd_email(s: dict, body: str) -> dict[str, Optional[float]]:
+    """Final read of the finished email against the facts, one question per kind of claim (sharper than one overall
+    question), plus whether it reads like a careful person wrote it."""
+    state = f"FACTS:\n{company_state(s)}\nHIRING: {', '.join(s.get('hiring_roles') or []) or 'not listed'}\n\nEMAIL:\n{body}"
+    qs = {
+        "funding": {"type": "noul", "instructions": "Do the FACTS support what the email says about the company's funding: "
+                                                    "the amount, the round and any investor named?"},
+        "product": {"type": "noul", "instructions": "Do the FACTS support what the email says the company builds?"},
+        "roles": {"type": "noul", "instructions": "Do the FACTS list the role the email says the company is hiring for?"},
+        "clean": {"type": "noul", "instructions": "Is the email clear, polite and free of grammar mistakes, broken "
+                                                  "sentences or wrong names that a founder would notice?"},
+    }
+    qs = {k: q for k, q in qs.items() if k == "clean" or CLAIMS[k].search(body)}   # only claims the email makes
+    try:
+        a = sd.decide(state, qs, purpose="startups: vet email")
+    except sd.ScaleDownError:
+        return {}
+    return {k: (a.get(k) or {}).get("noul") for k in qs}
+
+
+# thresholds, calibrated on the 11 drafts of 2026-12-18 plus tampered copies (scaledown-eval/startups-report.md).
+# ScaleDown judgements block only when clearly negative: they back the rules, not replace them.
+EARLY_MIN, OWN_RAISE_MIN, COUNTRY_CONF, PERSON_MIN, CLEAN_MIN, BUILD_MIN = 0.2, 0.2, 0.6, 0.25, 0.33, 0.35
+SUPPORTED_MIN = {"funding": 0.45, "product": 0.45, "roles": 0.45}
+
+
+def vet_company(s: dict, prefs, use_sd: bool = True) -> Vetted:
+    """Company-level checks: run right after enrichment (so a bad company is held before contacts are looked up) and
+    again before every draft."""
     v = Vetted(ok=True, s=dict(s))
     c = v.s
-    # identity
-    p_same = same_company(s)
+    p_same = same_company(s) if use_sd else None
     if p_same is not None and p_same < 0.5:
         v.reasons.append(f"website {s.get('domain')} looks like a different company than the funding news (p_same={p_same:.2f})")
-    # stage
     rnd, amt = recount_funding(s)
     if rnd and rnd != c.get("round"):
         v.fixes.append(f"round {c.get('round')} -> {rnd} (from the headlines)")
@@ -207,38 +304,84 @@ def vet(s: dict, person: dict, prefs) -> Vetted:
         v.reasons.append(f"Form D filer registered with the SEC years ago (CIK {cik}): not a new seed-stage startup")
     if c.get("amount_usd") and prefs.max_amount_usd and c["amount_usd"] > prefs.max_amount_usd:
         v.reasons.append(f"raised ${c['amount_usd']:,}, above your max")
-    # country
+    j = sd_company(c) if use_sd else {}
+    v.checks.update({"p_same": p_same, **j})
+    if j.get("early") is not None and j["early"] < EARLY_MIN:
+        v.reasons.append(f"ScaleDown: not an early-stage startup (p={j['early']:.2f})")
+    if j.get("own_raise") is not None and j["own_raise"] < OWN_RAISE_MIN and kinds & {"news", "x"}:
+        v.reasons.append(f"ScaleDown: the news isn't about this company raising money (p={j['own_raise']:.2f})")
     if prefs.countries == ["US"]:
-        sig = non_us_signals(s, person)
-        if sig:
+        sig = non_us_signals(s, {})
+        if j.get("country") == "outside" and (j.get("country_p") or 0) >= COUNTRY_CONF:
+            sig.append(f"ScaleDown reads it as based outside the US (p={j['country_p']:.2f})")
+        if sig and not (j.get("country") == "us" and (j.get("country_p") or 0) >= 0.8 and not FOREIGN_WORDING.search(" ".join(_quotes(s)))):
             v.reasons.append("probably not US-based: " + "; ".join(sig))
-    # contact
-    title = person.get("title") or ""
-    if person.get("kind") not in CONTACT_KINDS:
-        v.reasons.append(f"{person.get('name')}'s role at the company isn't known ({title or 'no title'})")
-    elif GENERIC_TITLE.match(title) and "founder" not in title.lower():
-        v.reasons.append(f"{person.get('name')} is listed only as '{title}': role unknown")
-    if works_elsewhere(title, s["name"]):
-        v.reasons.append(f"{person.get('name')}'s title names another employer ({title})")
-    # funding wording
     inv = [i for i in c.get("investors") or [] if i and i != "Y Combinator"]
     if inv and not led_by_supported(s, inv[0]):
         c["investors"] = [i for i in c.get("investors") or [] if i == "Y Combinator"]
         v.fixes.append(f"dropped 'led by {inv[0]}' (no source says so)")
-    # building line
     sent = building_sentence(c)
+    if sent and use_sd:
+        pc = building_clear(sent)
+        v.checks["building_clear"] = pc
+        if pc is not None and pc < BUILD_MIN:
+            sent = None
     orig = (c.get("building") or "").strip().rstrip(".") or None
     if sent != orig:
         v.fixes.append("rephrased the 'what they build' line" if sent else "dropped an unclear 'what they build' line")
     c["building"] = sent
-    # hiring line
-    role = eng_role(c.get("hiring_roles") or [])
+    role = eng_role(c.get("hiring_roles") or [], use_sd)
     if (c.get("hiring_roles") or []) and role != (c.get("hiring_roles") or [None])[0]:
         v.fixes.append(f"hiring line uses {role!r}" if role else "dropped a non-engineering hiring line")
     c["hiring_roles"] = [role] if role else []
     c["name"] = display_name(c["name"])
     v.ok = not v.reasons
     return v
+
+
+def vet_contact(v: Vetted, person: dict, prefs, use_sd: bool = True) -> Vetted:
+    """Contact checks on top of a company result: local rules, then ScaleDown for people no trusted source named."""
+    from .email import CONTACT_KINDS
+    from .pipeline import TRUSTED_SOURCES, works_elsewhere
+
+    title = person.get("title") or ""
+    if prefs.countries == ["US"]:
+        m = NON_US_LINKEDIN.search(person.get("linkedin_url") or "")
+        if m:
+            v.reasons.append(f"probably not US-based: contact's LinkedIn is {m.group(1)}.linkedin.com")
+    if person.get("kind") not in CONTACT_KINDS:
+        v.reasons.append(f"{person.get('name')}'s role at the company isn't known ({title or 'no title'})")
+    elif GENERIC_TITLE.match(title) and "founder" not in title.lower():
+        v.reasons.append(f"{person.get('name')} is listed only as '{title}': role unknown")
+    if works_elsewhere(title, v.s["name"]):
+        v.reasons.append(f"{person.get('name')}'s title names another employer ({title})")
+    trusted = any(t in (person.get("source") or "") for t in TRUSTED_SOURCES)
+    if use_sd and not v.reasons and not trusted:
+        pw = sd_person(v.s, person)
+        v.checks["works_here"] = pw
+        if pw is not None and pw < PERSON_MIN:
+            v.reasons.append(f"ScaleDown: {person.get('name')} may not work at {v.s['name']} (p={pw:.2f})")
+    v.ok = not v.reasons
+    return v
+
+
+def vet(s: dict, person: dict, prefs, use_sd: bool = True) -> Vetted:
+    """Company + contact checks before an email is written. Returns the cleaned record or the reasons to hold."""
+    return vet_contact(vet_company(s, prefs, use_sd), person, prefs, use_sd)
+
+
+def vet_email(v: Vetted, body: str, use_sd: bool = True) -> list[str]:
+    """Problems with the finished text: local checks, then ScaleDown reads it against the facts."""
+    out = text_problems(body)
+    if use_sd and not out:
+        r = sd_email(v.s, body)
+        v.checks.update({f"email_{k}": x for k, x in r.items()})
+        for claim in ("funding", "product", "roles"):
+            if r.get(claim) is not None and r[claim] < SUPPORTED_MIN[claim]:
+                out.append(f"ScaleDown: what the email says about {claim} isn't supported by the sources (p={r[claim]:.2f})")
+        if r.get("clean") is not None and r["clean"] < CLEAN_MIN:
+            out.append(f"ScaleDown: the email doesn't read cleanly (p={r['clean']:.2f})")
+    return out
 
 
 BAD_TEXT = [(re.compile(r"\b(None|null|undefined|nan)\b"), "a missing value"), (re.compile(r"[{}]"), "a placeholder"),

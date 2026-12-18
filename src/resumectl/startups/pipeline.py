@@ -480,6 +480,7 @@ class EnrichReport:
     websites: int = 0
     people: int = 0
     emails: int = 0
+    held: int = 0                # failed the sanitation layer (wrong company, not early-stage, not US)
     skipped: dict[str, int] = field(default_factory=dict)
 
 
@@ -515,7 +516,7 @@ def enrich_one(store: JobStore, s: dict, prefs, candidate: str, tracks: list[str
     from ..jobs.outreach import email_guesses, parse_linkedin_hit
     from ..jobs.sd_requirements import TECH_SKILL
 
-    out = {"website": False, "people": 0, "emails": 0}
+    out = {"website": False, "people": 0, "emails": 0, "held": False}
     website = s.get("website") or find_website(s["name"], search)
     domain = db.domain_of(website)
     upd: dict[str, Any] = {}
@@ -568,6 +569,18 @@ def enrich_one(store: JobStore, s: dict, prefs, candidate: str, tracks: list[str
     if upd:
         db.update(store, s["id"], **upd)
         s = db.get(store, s["id"])
+
+    # sanitation layer, company half: same company as the news? early-stage? US? (rules + ScaleDown). A company that
+    # fails is held here, before any contact or email lookup is spent on it.
+    from .vet import vet_company
+
+    vc = vet_company(s, prefs)
+    if not vc.ok:
+        db.update(store, s["id"], status="held", note="; ".join(vc.reasons)[:500],
+                  fit_json=json.dumps({"vet": {k: v for k, v in vc.checks.items() if v is not None}}))
+        log(f"held {s['name']}: {'; '.join(vc.reasons)[:160]}")
+        out["held"] = True
+        return out
 
     # people, most trustworthy first: YC page founders, Form D / article (already stored), the company's own site.
     # Public LinkedIn search results (never LinkedIn itself) only when none of those named anyone: common names
@@ -649,7 +662,7 @@ def enrich_one(store: JobStore, s: dict, prefs, candidate: str, tracks: list[str
     if j and prefs.countries == ["US"] and j["us_p"] < 0.2 and not s.get("country"):
         status, note = "skipped", "not US (ScaleDown)"
     db.update(store, s["id"], status=status, note=note, **{k: v for k, v in j.items() if k in ("hiring_engineers", "fit_score", "track")},
-              fit_json=json.dumps(j) if j else None)
+              fit_json=json.dumps({**j, "vet": {k: v for k, v in vc.checks.items() if v is not None}}))
     return out
 
 
@@ -708,4 +721,5 @@ def enrich(store: JobStore, prefs, profile, track_names: list[str], limit: int =
         rep.websites += int(r["website"])
         rep.people += r["people"]
         rep.emails += r["emails"]
+        rep.held += int(r["held"])
     return rep

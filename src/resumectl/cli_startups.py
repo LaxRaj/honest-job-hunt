@@ -74,7 +74,7 @@ def enrich(limit: int = typer.Option(20, help="Companies to enrich this run"),
     with guarded(), open_store(settings) as st:
         rep = run_enrich(st, prefs.startups, profile, [t.name for t in prefs.tracks][:10], limit=limit, log=_say)
     console.print(f"[green]✓[/] enriched {rep.companies}: {rep.websites} websites, {rep.people} people, "
-                  f"{rep.emails} with an email.")
+                  f"{rep.emails} with an email; {rep.held} held by the sanitation layer (see `startups list --status held`).")
 
 
 @startups_app.command("draft")
@@ -149,7 +149,7 @@ def run(limit: int = typer.Option(20), drafts: int = typer.Option(15), dry_run: 
 
 
 @startups_app.command("list")
-def list_(status: Optional[str] = typer.Option(None, help="new,enriched,drafted,contacted,replied,skipped"),
+def list_(status: Optional[str] = typer.Option(None, help="new,enriched,held,drafted,contacted,replied,skipped"),
           limit: int = typer.Option(40)) -> None:
     from .cli_jobs import open_store
     from .startups import db

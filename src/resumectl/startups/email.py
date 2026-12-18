@@ -242,7 +242,7 @@ def draft(store: JobStore, prefs, profile, limit: int = 15, log=lambda m: None) 
         for p in ppl:
             if store.db.execute("SELECT 1 FROM startup_outreach WHERE person_id=?", (p["id"],)).fetchone():
                 continue
-            from .vet import text_problems, vet
+            from .vet import vet, vet_email
 
             v = vet(s, p, prefs)        # the sanitation layer: every fact re-checked against its sources
             if not v.ok:
@@ -252,7 +252,7 @@ def draft(store: JobStore, prefs, profile, limit: int = 15, log=lambda m: None) 
             e = compose(v.s, p, profile, loose)
             if not e.to or e.to.lower() in used or e.to.lower() in bad:
                 continue
-            probs = e.problems + text_problems(e.body)
+            probs = e.problems + vet_email(v, e.body)     # local text checks + ScaleDown reads it against the facts
             if probs:
                 rep.held.append(f"{s['name']}/{p['name']}: {'; '.join(probs)}")
                 continue
@@ -291,7 +291,7 @@ def revet(store: JobStore, prefs, profile, delete: bool = False, redo: bool = Fa
               with redo=True the Gmail draft is removed so `startups draft` writes the clean version
     Only drafts this tool created are touched; nothing is ever sent."""
     from ..integrations import composio
-    from .vet import text_problems, vet
+    from .vet import vet, vet_email
 
     out = []
     for o in db.outreach_rows(store):
@@ -303,7 +303,7 @@ def revet(store: JobStore, prefs, profile, delete: bool = False, redo: bool = Fa
         changes: list[str] = []
         if v.ok:
             e = compose(v.s, p, profile, prefs.allow_unverified_emails)
-            v.reasons += text_problems(e.body)
+            v.reasons += vet_email(v, e.body)
             if e.body.strip() != o["body"].strip():
                 changes = v.fixes or ["wording (Brag Bank line)"]
         state = "blocked" if v.reasons else "outdated" if changes else "ok"

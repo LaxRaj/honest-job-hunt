@@ -343,10 +343,29 @@ def test_vet_blocks_wrong_company_non_us_old_filers_and_unknown_roles(fakes):
     assert any("registered with the SEC years ago" in x for x in r) and any("Executive Officer" in x for x in r)
 
 
+def sd_judge(yes=0.9, decide=None):
+    """A fake ScaleDown that answers each check by its labels: positive (yes) unless told otherwise."""
+    good = {"same", "clear", "engineering", "works_here"}
+
+    def route(path, body):
+        if path == "/v1/scaledown":
+            qs = body["questions"]
+            ans = {k: ({"choice": "us", "confidence": 0.9} if q["type"] == "choice" else {"noul": (decide or {}).get(k, yes)})
+                   for k, q in qs.items()}
+            return 200, {"answers": ans}
+        names = [l["name"] for l in body["labels"]]
+        top = next((n for n in names if n in good), names[0])
+        res = {"top_label": top, "scores": {top: yes}}
+        if "chunks" in body:
+            return 200, {"results": [{"id": c["id"], **res} for c in body["chunks"]]}
+        return 200, res
+    return route
+
+
 def test_vet_cleans_wording_from_sources_only(fakes):
     from resumectl.startups.vet import building_sentence, eng_role, recount_funding, vet
 
-    fakes(lambda path, body: (200, {"top_label": "same", "scores": {"same": 0.9}}))
+    fakes(sd_judge())
     s = {"name": "Neuralwatt", "round": "undisclosed", "amount_usd": 7_000_000, "investors": ["a16z"],
          "building": "The company builds energy-efficient AI inference",
          "hiring_roles": ["Head of Commercialization", "Member of Technical Staff, Datacenter Systems"],
@@ -373,3 +392,34 @@ def test_brag_and_text_checks():
     assert display_name("Onfleet, Inc.") == "Onfleet"
     assert text_problems("Hi Ann,\n\nCongrats on None's round.") and text_problems("We build build tools.")
     assert not text_problems("Hi Ann,\n\nCongrats on Acme's $4M seed round. From what I read: Acme builds robots.\n\ngithub.com/x · site.pro")
+
+
+def test_scaledown_checks_hold_bad_companies_and_unsupported_emails(fakes):
+    from resumectl.startups.vet import vet, vet_company, vet_email
+
+    s = {"name": "Acme", "round": "seed", "amount_usd": 3_000_000, "building": "Acme builds robots for warehouses",
+         "sources": [{"kind": "news", "quote": "Acme raises $3M seed round"}]}
+    cto = {"name": "Ann Lee", "title": "CTO", "kind": "cto", "source": "site"}
+    fakes(sd_judge(decide={"early": 0.1}))
+    assert any("not an early-stage" in r for r in vet_company(s, _prefs()).reasons)
+    fakes(sd_judge(decide={"works_here": 0.1}))
+    assert any("may not work" in r for r in vet(s, cto, _prefs()).reasons)
+    fakes(sd_judge(decide={"funding": 0.2}))
+    v = vet(s, cto, _prefs())
+    assert v.ok and any("funding" in r for r in vet_email(v, "Hi Ann,\n\nCongrats on Acme's $3M seed round."))
+    assert not vet_email(v, "Hi Ann,\n\nThanks for reading.")        # no funding claim made: not asked about it
+
+
+def test_enrich_holds_company_before_contact_lookup(fakes, tmp_path, monkeypatch):
+    from resumectl.startups import pipeline
+
+    calls = []
+    fakes(sd_judge(decide={"early": 0.05}), lambda slug, data, acct: calls.append(slug) or {"successful": True, "data": {}})
+    monkeypatch.setattr(pipeline, "fetch_site", lambda url, max_chars=40000: {"home": "Acme builds robots for warehouses."})
+    with JobStore(tmp_path / "j.db") as st:
+        sid = db.upsert(st, {"name": "Acme", "website": "https://acme.ai", "round": "seed",
+                             "sources": [{"kind": "news", "quote": "Acme raises $3M seed round"}]})
+        r = pipeline.enrich_one(st, db.get(st, sid), _prefs(), "candidate", [], lambda q: [])
+        row = db.get(st, sid)
+    assert r["held"] and row["status"] == "held" and "early-stage" in row["note"]
+    assert not any(c.startswith("ICYPEAS") for c in calls)           # no email lookups spent on a held company

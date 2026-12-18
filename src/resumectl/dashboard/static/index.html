@@ -274,8 +274,8 @@
   .sv-switch { display: inline-flex; border: 1px solid var(--line); margin: 14px 0 4px; }
   .sv-switch button { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; background: none; color: var(--muted); border: 0; padding: 7px 14px; cursor: pointer; }
   .sv-switch button.on { background: var(--ink); color: var(--bg); }
-  .pf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: 16px 0 18px; }
-  @media (max-width: 1100px) { .pf { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; } }
+  .pf { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin: 16px 0 18px; }
+  @media (max-width: 1250px) { .pf { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px; } }
   @media (max-width: 640px) { .pf { grid-template-columns: 1fr; row-gap: 22px; } .pf-stage { margin-right: 0; }
     .pf-stage:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -20px; } }
   .pf-stage { position: relative; background: var(--panel); border: 1px solid var(--line); padding: 12px 14px 14px; margin-right: 22px;
@@ -664,6 +664,7 @@ function startupCard(s) {
     <div class="who"><div><b style="font-size:16px">${esc(s.name)}</b> ${httpLink(s.website, esc(s.domain || s.website), "meta")}</div>
       <div><span class="chip">${esc(ROUND[s.round] || s.round || "")} ${money(s.amount_usd)}</span> ${s.fit_score ? `<span class="chip" title="ScaleDown fit judge">fit ${s.fit_score}</span>` : ""} <span class="chip">${esc(s.status)}</span></div></div>
     <div class="meta">${[esc(s.announced_at || ""), esc(s.location || ""), s.investors && s.investors.length ? esc(s.investors.slice(0, 3).join(", ")) : "", src ? "source: " + src : ""].filter(Boolean).join(" · ")}</div>
+    ${s.status === "held" && s.note ? `<div class="meta" style="color:var(--stop)">held: ${esc(s.note)}</div>` : ""}
     ${s.building ? `<div style="margin:6px 0">${esc(s.building)}</div>` : ""}
     ${s.hiring_roles && s.hiring_roles.length ? `<div class="meta">hiring: ${esc(s.hiring_roles.slice(0, 5).join(", "))}</div>` : ""}
     ${s.tech && s.tech.length ? `<div class="meta">tech: ${esc(s.tech.slice(0, 10).join(", "))}</div>` : ""}
@@ -692,7 +693,8 @@ async function renderPipeline(v) {
       <b>${esc(model[k] || "sd")}</b><span>${esc(k)}</span><em>${nf(c.calls)}</em></div>`).join("") || `<div class="pf-step"><span style="color:var(--muted)">no calls yet</span></div>`;
   const MODEL = { triage: "classify", round: "classify", facts: "extract", "people in news": "extract", issuer: "classify",
     "site lines": "classify", tech: "extract", team: "extract", roles: "extract", building: "summarize", judge: "decide",
-    titles: "classify", "works here?": "classify", "pick brag": "classify" };
+    titles: "classify", "works here?": "classify", "pick brag": "classify", "vet identity": "classify", "vet company": "decide",
+    "vet building": "classify", "vet roles": "classify", "vet contact": "decide", "vet email": "decide" };
   const local = (t, n) => `<div class="pf-step"><b style="color:var(--muted)">${n === undefined ? "local" : "read"}</b><span title="${esc(t)}">${esc(t)}</span><em>${n === undefined ? "" : nf(n)}</em></div>`;
   const delivered = d.sent - d.bounced - d.replied;
   const split = d.sent ? `<div class="pf-split">
@@ -705,6 +707,8 @@ async function renderPipeline(v) {
       Object.entries(d.items).sort((a, b) => b[1] - a[1]).map(([k, n]) => local({ yc: "YC list", news: "news", hn: "Hacker News", sec: "SEC Form D", x: "X posts" }[k] || k, n)).join("")],
     ["Find", nf(d.companies), "companies with a recent pre-seed, seed or Series A, US only", stepList("find", MODEL)],
     ["Enrich", nf(d.enriched), "site read: what they build, tech, open roles, team, fit", stepList("enrich", MODEL) + local("robots.txt, MX check")],
+    ["Vet", nf(d.held), `held of ${nf(d.vetted)} checked: wrong company, not early-stage, not US, unsupported claims`,
+      stepList("vet", MODEL) + local("headline recount · led-by · CIK age · LinkedIn country")],
     ["Contacts", nf(d.contactable), `of ${nf(d.people)} people have a known role and a confirmed email`, stepList("contacts", MODEL) + local("other-employer rule · Icypeas verify")],
     ["Draft", nf(d.drafts), "emails in your Gmail drafts, built from sourced facts only", stepList("draft", MODEL) + local("template · quality gate · dedupe")],
     ["Sent", nf(d.sent), "you pressed send; Gmail sync reads bounces and replies", split + local("startups sync")],
@@ -734,6 +738,11 @@ async function renderPipeline(v) {
   const srcCard = `<div class="mk-card"><h4>Where companies come from</h4><div class="sub">A company found in two places counts in both</div>
     ${pvBars(srcEntries, "var(--signal)", "companies")}${pvTable(["source", "companies"], srcEntries)}</div>`;
 
+  const heldEntries = Object.entries(d.held_why || {}).sort((a, b) => b[1] - a[1]);
+  const heldCard = `<div class="mk-card"><h4>Why companies were held</h4><div class="sub">The sanitation layer stops these before any email is written. A company can fail more than one check.</div>
+    ${heldEntries.length ? pvBars(heldEntries, "var(--stop)", "companies") : `<div class="sub">Nothing held yet.</div>`}
+    <div class="pv-note">Run <code>resumectl startups vet</code> to re-check drafts you haven't sent; reasons show on each company card.</div>
+    ${pvTable(["reason", "companies"], heldEntries)}</div>`;
   const kindOrder = ["founder", "cto", "eng_lead", "recruiter", "other", "elsewhere"];
   const kindEntries = kindOrder.filter((k) => d.kinds[k]).map((k) => [KIND_NAME[k], d.kinds[k]]);
   const kindCard = `<div class="mk-card"><h4>Contacts by role</h4><div class="sub">ScaleDown classifies each title; only founders, CTOs, eng leads and recruiters are emailed</div>
@@ -741,14 +750,14 @@ async function renderPipeline(v) {
     <div class="pv-note">${nf(d.with_email)} people have a confirmed email; ${nf(d.contactable)} of them also have a known role at the company.</div>
     ${pvTable(["role", "people"], kindEntries)}</div>`;
 
-  const stageName = { find: "find", enrich: "enrich", contacts: "contacts", draft: "draft", other: "other" };
+  const stageName = { find: "find", enrich: "enrich", vet: "vet", contacts: "contacts", draft: "draft", other: "other" };
   const callsCard = `<div class="mk-card"><h4>ScaleDown at work</h4><div class="sub">${nf(d.sd_calls)} calls so far, about $${d.sd_usd.toFixed(3)}. No writing model anywhere.</div>
     ${Object.keys(stageName).filter((st) => steps(st).length).map((st) => `<div class="pv-stage">${stageName[st]}</div>`
       + pvBars(steps(st).map(([k, c]) => [`${MODEL[k] || "sd"} · ${k}`, c.calls, `${k}: ${nf(c.calls)} calls, ${nf(c.tokens)} tokens`]), "var(--info)", "calls",
         Math.max(1, ...Object.values(d.calls).map((c) => c.calls)))).join("")}
     ${pvTable(["step", "model", "calls", "tokens"], Object.entries(d.calls).map(([k, c]) => [k, MODEL[k] || "", c.calls, c.tokens]))}</div>`;
 
-  v.insertAdjacentHTML("beforeend", flow + `<div class="pv-grid">${outcomeCard}${srcCard}${kindCard}${callsCard}</div>`);
+  v.insertAdjacentHTML("beforeend", flow + `<div class="pv-grid">${outcomeCard}${heldCard}${srcCard}${kindCard}${callsCard}</div>`);
 }
 
 function usd(x) {

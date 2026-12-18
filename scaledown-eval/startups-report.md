@@ -73,3 +73,48 @@ Round (pre-seed / seed / Series A / later) comes from the words in the headline 
   - fragments in the "what they build" line.
 - `startups vet` on the same 11: **6 blocked** (exactly the wrong-company / not-early / non-US ones), **4 outdated** (cleaned wording), 1 clean.
 - ScaleDown's US judgement sits near 0.35 when a site doesn't say where the company is. It now blocks only below 0.15, or alongside a concrete signal.
+
+## ScaleDown inside the sanitation layer (2026-12-18)
+
+**Six ScaleDown calls per company and contact, on top of the local rules:**
+
+| Call | Type | What it checks |
+|---|---|---|
+| identity | `classify` | Is the website the company in the news? |
+| company | `decide`, 3 questions | early-stage? own raise? US / outside / unclear? |
+| building | `classify` | Is the "what they build" line clear? |
+| roles | `classify_many` | Is the role an engineering role? |
+| contact | `decide` | Does this person currently work there? (asked only for people no trusted source named) |
+| email | `decide`, one question per claim | Are the funding, product and role claims supported? Does the email read cleanly? |
+
+**Calibration on the 11 drafts of 2026-12-18:**
+- 6 bad / 5 good, two runs each: **11/11 correct both times.**
+- Separation between good and bad companies:
+  - `early`: Onfleet 0.45–0.49 vs good 0.63–0.92;
+  - identity `p_same`: Parachute 0.01–0.41 vs good ≥0.61.
+
+**Tampered copies of one good email:**
+- Caught:
+  - fake round: funding 0.40, clean 0.25;
+  - fake product: clean 0.32;
+  - broken grammar: clean 0.27.
+- Not caught by the email check:
+  - fake investor (0.48);
+  - fake role (0.61).
+
+  Both are blocked earlier by rules: "led by" appears only when a source says it, and only extracted engineering roles are named.
+- Asking about a claim the email doesn't make returns about 0.5 (noise), so only claims actually present are asked about.
+
+**Thresholds** (block only when clearly negative):
+- early < 0.2, own raise < 0.2, outside-US confidence ≥ 0.6;
+- works-here < 0.25;
+- per-claim support < 0.45, clean < 0.33;
+- building clear < 0.35.
+
+**Where it runs:**
+- the company half during `enrich`, before any contact or email lookup;
+- the full layer plus the email read in `draft` and `startups vet`.
+
+**First live enrich with it:** 2 of 8 held.
+- Grip: the news is about compost robots, grip.events is an events platform.
+- Stag: the news is about code simulation, stag.pl is a Polish auto-gas company.

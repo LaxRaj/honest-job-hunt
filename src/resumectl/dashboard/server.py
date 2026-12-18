@@ -190,11 +190,11 @@ def startups_list(store: JobStore, limit: int = 300) -> list[dict]:
     for o in sdb.outreach_rows(store):
         drafts.setdefault(o["startup_id"], []).append(o)
     out = []
-    for s in sdb.listing(store, ["enriched", "drafted", "contacted", "replied", "new"], limit=limit):
+    for s in sdb.listing(store, ["enriched", "drafted", "contacted", "replied", "held", "new"], limit=limit):
         s["people"] = sdb.people(store, s["id"])
         s["drafts"] = drafts.get(s["id"], [])
         out.append(s)
-    order = {"drafted": 0, "enriched": 1, "contacted": 2, "replied": 3, "new": 4}
+    order = {"drafted": 0, "enriched": 1, "contacted": 2, "replied": 3, "held": 4, "new": 5}
     out.sort(key=lambda s: (order.get(s["status"], 9), -(s.get("fit_score") or 0)))
     return out
 
@@ -203,8 +203,13 @@ SD_STAGE = {   # usage-log purpose -> pipeline stage
     "startups: triage": "find", "startups: round": "find", "startups: facts": "find", "startups: people in news": "find",
     "startups: issuer": "find", "startups: site lines": "enrich", "startups: tech": "enrich", "startups: team": "enrich",
     "startups: roles": "enrich", "startups: building": "enrich", "startups: judge": "enrich", "startups: titles": "contacts",
-    "startups: works here?": "contacts", "startups: pick brag": "draft",
+    "startups: works here?": "contacts", "startups: pick brag": "draft", "startups: vet identity": "vet",
+    "startups: vet company": "vet", "startups: vet building": "vet", "startups: vet roles": "vet",
+    "startups: vet contact": "vet", "startups: vet email": "vet",
 }
+HELD_KINDS = [("wrong company", r"different company|isn't about this company"), ("not early-stage", r"early-stage|Series B|registered with the SEC|above your max"),
+              ("not US", r"not US"), ("role unknown", r"role|another employer|may not work"),
+              ("email claim unsupported", r"isn't supported|doesn't read cleanly")]
 
 
 def pipeline_stats(store: JobStore, settings: Settings) -> dict[str, Any]:
@@ -254,11 +259,17 @@ def pipeline_stats(store: JobStore, settings: Settings) -> dict[str, Any]:
                 c["tokens"] += e.get("input", 0)
     except Exception:
         pass
+    held_why: dict[str, int] = {}
+    for (note,) in q("SELECT note FROM startups WHERE status='held'"):
+        for name, rx in HELD_KINDS:
+            if re.search(rx, note or "", re.I):
+                held_why[name] = held_why.get(name, 0) + 1
     sent = sum(out_status.get(k, 0) for k in ("sent", "bounced", "replied"))
     total = sum(status.values())
     return {
         "items": items, "items_total": sum(items.values()), "companies": total, "status": status,
         "enriched": total - status.get("new", 0) - status.get("skipped", 0) - status.get("do_not_contact", 0),
+        "held": status.get("held", 0), "held_why": held_why, "vetted": total - status.get("new", 0) - status.get("skipped", 0),
         "by_source": by_source, "people": len(people), "kinds": kinds, "with_email": with_email, "contactable": contactable,
         "drafts": sum(out_status.values()), "out_status": out_status, "sent": sent,
         "bounced": out_status.get("bounced", 0), "replied": out_status.get("replied", 0), "outcome": outcome,
