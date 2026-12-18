@@ -276,3 +276,23 @@ def test_gmail_sync_marks_bounces_and_sent_and_blocks_duplicates(fakes, tmp_path
         assert "ann@alpha.ai" in db.bounced_addresses(st)
         r = draft(st, prefs, profile)
     assert created == [] and r.skipped_existing == 1     # Carl already had a draft in Gmail: no duplicate
+
+
+def test_pipeline_stats_counts_outcomes_by_email_source(tmp_path):
+    from types import SimpleNamespace
+
+    from resumectl.dashboard.server import pipeline_stats
+
+    with JobStore(tmp_path / "j.db") as st:
+        sid = db.upsert(st, {"name": "Alpha", "round": "seed", "sources": [{"kind": "yc"}, {"kind": "news"}]})
+        a = db.add_person(st, sid, "Ann Alpha", "CEO", "founder", emails=[{"address": "ann@alpha.ai", "how": "guess"}])
+        b = db.add_person(st, sid, "Bob Alpha", "CTO", "cto", emails=[{"address": "bob@alpha.ai", "how": "icypeas (ultra_sure)", "verified": True}])
+        db.save_draft(st, a, "s", "b", "ann@alpha.ai", "g1")
+        db.save_draft(st, b, "s", "b", "bob@alpha.ai", "g2")
+        db.mark_bounced(st, "ann@alpha.ai")
+        db.mark_sent(st, "bob@alpha.ai")
+        d = pipeline_stats(st, SimpleNamespace(data_dir=tmp_path))
+    assert d["sent"] == 2 and d["bounced"] == 1 and d["contactable"] == 1
+    assert d["outcome"] == {"guessed": {"delivered": 0, "bounced": 1, "replied": 0},
+                            "verified (Icypeas)": {"delivered": 1, "bounced": 0, "replied": 0}}
+    assert d["by_source"] == {"yc": 1, "news": 1}

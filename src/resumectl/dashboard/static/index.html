@@ -269,6 +269,46 @@
   .st-addskill { display: flex; gap: 6px; margin-top: 6px; } .st-addskill input { flex: 1; font: 12.5px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); padding: 5px 7px; }
   .st-busy { opacity: .55; pointer-events: none; }
   @media (max-width: 1100px) { .st, .st-pane { grid-template-columns: 1fr; } .st-form { position: static; } }
+
+  /* startups pipeline view */
+  .sv-switch { display: inline-flex; border: 1px solid var(--line); margin: 14px 0 4px; }
+  .sv-switch button { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; background: none; color: var(--muted); border: 0; padding: 7px 14px; cursor: pointer; }
+  .sv-switch button.on { background: var(--ink); color: var(--bg); }
+  .pf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: 16px 0 18px; }
+  @media (max-width: 1100px) { .pf { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; } }
+  @media (max-width: 640px) { .pf { grid-template-columns: 1fr; row-gap: 22px; } .pf-stage { margin-right: 0; }
+    .pf-stage:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -20px; } }
+  .pf-stage { position: relative; background: var(--panel); border: 1px solid var(--line); padding: 12px 14px 14px; margin-right: 22px;
+    opacity: 0; animation: pfIn .45s ease forwards; }
+  .pf-stage:last-child { margin-right: 0; }
+  .pf-stage:not(:last-child)::after { content: "→"; position: absolute; right: -19px; top: 34px; font: 16px var(--mono); color: var(--signal); }
+  @media (max-width: 640px) { .pf-stage:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -20px; } }
+  @keyframes pfIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .pf-no { font: 10.5px var(--mono); letter-spacing: .1em; color: var(--signal); text-transform: uppercase; }
+  .pf-name { font-family: var(--display); font-size: 19px; letter-spacing: .03em; text-transform: uppercase; margin: 2px 0 6px; }
+  .pf-big { font-family: var(--display); font-size: 46px; line-height: .9; font-variant-numeric: tabular-nums; }
+  .pf-cap { font-size: 12px; color: var(--muted); margin: 4px 0 10px; min-height: 30px; }
+  .pf-steps { border-top: 1px dashed var(--line); padding-top: 8px; display: grid; gap: 4px; }
+  .pf-step { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; font: 11px var(--mono); align-items: baseline; }
+  .pf-step b { font-weight: 500; color: var(--info); text-transform: lowercase; }
+  .pf-step span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+  .pf-step em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pf-split { display: flex; gap: 2px; height: 10px; margin: 8px 0 6px; }
+  .pf-split i { display: block; height: 100%; min-width: 4px; }
+  .pf-split i:last-child { border-radius: 0 4px 4px 0; }
+  .pf-keys { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 11px var(--mono); color: var(--muted); }
+  .pf-keys span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--sw); vertical-align: 0; }
+  .pv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1000px) { .pv-grid { grid-template-columns: 1fr; } }
+  .pv-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 64px; gap: 10px; align-items: center; padding: 4px 0; font-size: 12.5px; }
+  .pv-row .mk-track i:last-child { border-radius: 0 4px 4px 0; }
+  .pv-stage { font: 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 10px 0 2px; }
+  .pv-note { font-size: 12px; color: var(--muted); margin-top: 10px; border-left: 2px solid var(--signal); padding-left: 8px; }
+  .pv-table { width: 100%; border-collapse: collapse; font: 11.5px var(--mono); margin-top: 8px; }
+  .pv-table td, .pv-table th { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+  .pv-table td:first-child, .pv-table th:first-child { text-align: left; }
+  .pv-table th { color: var(--muted); font-weight: 400; }
+  details.pv-tbl summary { font: 11px var(--mono); color: var(--muted); cursor: pointer; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -608,10 +648,95 @@ function startupCard(s) {
     <div class="links" style="margin-top:6px"><button class="btn dim" data-sid="${s.id}" data-sst="skipped">skip</button>
       <button class="btn dim" data-sid="${s.id}" data-sst="do_not_contact">don't contact</button></div></div>`;
 }
+
+let startupView = localStorage.getItem("startupView") || "pipeline";
+const nf = (n) => (n || 0).toLocaleString();
+function pvBars(entries, color, unit, maxOverride) {
+  const max = maxOverride || Math.max(1, ...entries.map(([, n]) => n));
+  return entries.map(([k, n, tip]) => `<div class="pv-row" data-tip="${esc(tip || `${k}: ${nf(n)} ${unit}`)}"><span class="mk-name">${esc(k)}</span>
+    <span class="mk-track"><i style="width:${Math.max(1.5, (n / max) * 100)}%;background:${color}"></i></span><span class="mk-num">${nf(n)}</span></div>`).join("");
+}
+function pvTable(head, rows) {
+  return `<details class="pv-tbl"><summary>table view</summary><table class="pv-table"><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>
+    ${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(String(c))}</td>`).join("")}</tr>`).join("")}</table></details>`;
+}
+const SRC_NAME = { yc: "Y Combinator list", news: "funding news", hn: "Hacker News", sec: "SEC Form D filings", x: "X posts", fundable: "Fundable" };
+const KIND_NAME = { founder: "founder", cto: "CTO", eng_lead: "eng lead", recruiter: "recruiter", other: "role unknown", elsewhere: "works elsewhere" };
+async function renderPipeline(v) {
+  const d = await api("/api/startups/pipeline");
+  const steps = (stage) => Object.entries(d.calls).filter(([, c]) => c.stage === stage).sort((a, b) => b[1].calls - a[1].calls);
+  const stepList = (stage, model) => steps(stage).map(([k, c]) => `<div class="pf-step" data-tip="ScaleDown ${model[k] || "call"}: ${nf(c.calls)} calls, ${nf(c.tokens)} tokens">
+      <b>${esc(model[k] || "sd")}</b><span>${esc(k)}</span><em>${nf(c.calls)}</em></div>`).join("") || `<div class="pf-step"><span style="color:var(--muted)">no calls yet</span></div>`;
+  const MODEL = { triage: "classify", round: "classify", facts: "extract", "people in news": "extract", issuer: "classify",
+    "site lines": "classify", tech: "extract", team: "extract", roles: "extract", building: "summarize", judge: "decide",
+    titles: "classify", "works here?": "classify", "pick brag": "classify" };
+  const local = (t, n) => `<div class="pf-step"><b style="color:var(--muted)">${n === undefined ? "local" : "read"}</b><span title="${esc(t)}">${esc(t)}</span><em>${n === undefined ? "" : nf(n)}</em></div>`;
+  const delivered = d.sent - d.bounced - d.replied;
+  const split = d.sent ? `<div class="pf-split">
+      <i style="flex:${delivered};background:var(--go)" data-tip="delivered, no reply yet: ${delivered}"></i>
+      ${d.replied ? `<i style="flex:${d.replied};background:var(--info)" data-tip="replied: ${d.replied}"></i>` : ""}
+      ${d.bounced ? `<i style="flex:${d.bounced};background:var(--stop)" data-tip="bounced: ${d.bounced}"></i>` : ""}</div>
+    <div class="pf-keys"><span style="--sw:var(--go)">${delivered} delivered</span><span style="--sw:var(--info)">${d.replied} replied</span><span style="--sw:var(--stop)">${d.bounced} bounced</span></div>` : "";
+  const stages = [
+    ["Read", nf(d.items_total), "items from funding news, YC, Hacker News, SEC filings and X",
+      Object.entries(d.items).sort((a, b) => b[1] - a[1]).map(([k, n]) => local({ yc: "YC list", news: "news", hn: "Hacker News", sec: "SEC Form D", x: "X posts" }[k] || k, n)).join("")],
+    ["Find", nf(d.companies), "companies with a recent pre-seed, seed or Series A, US only", stepList("find", MODEL)],
+    ["Enrich", nf(d.enriched), "site read: what they build, tech, open roles, team, fit", stepList("enrich", MODEL) + local("robots.txt, MX check")],
+    ["Contacts", nf(d.contactable), `of ${nf(d.people)} people have a known role and a confirmed email`, stepList("contacts", MODEL) + local("other-employer rule · Icypeas verify")],
+    ["Draft", nf(d.drafts), "emails in your Gmail drafts, built from sourced facts only", stepList("draft", MODEL) + local("template · quality gate · dedupe")],
+    ["Sent", nf(d.sent), "you pressed send; Gmail sync reads bounces and replies", split + local("startups sync")],
+  ];
+  const flow = `<div class="pf">${stages.map(([name, big, cap, body], i) => `<div class="pf-stage" style="animation-delay:${i * 70}ms">
+      <div class="pf-no">${String(i + 1).padStart(2, "0")}</div><div class="pf-name">${name}</div><div class="pf-big">${big}</div>
+      <div class="pf-cap">${esc(cap)}</div><div class="pf-steps">${body}</div></div>`).join("")}</div>`;
+
+  const groups = Object.entries(d.outcome);
+  const omax = Math.max(1, ...groups.map(([, o]) => o.delivered + o.bounced + o.replied));
+  const outcomeRows = groups.map(([g, o]) => {
+    const n = o.delivered + o.bounced + o.replied;
+    return `<div class="pv-row" style="grid-template-columns:150px minmax(0,1fr) 92px"><span class="mk-name">${esc(g)}</span>
+      <span class="mk-track" style="width:${(n / omax) * 100}%">
+        ${o.delivered ? `<i style="flex:${o.delivered};background:var(--go)" data-tip="${esc(g)}: ${o.delivered} delivered"></i>` : ""}
+        ${o.replied ? `<i style="flex:${o.replied};background:var(--info)" data-tip="${esc(g)}: ${o.replied} replied"></i>` : ""}
+        ${o.bounced ? `<i style="flex:${o.bounced};background:var(--stop)" data-tip="${esc(g)}: ${o.bounced} bounced"></i>` : ""}</span>
+      <span class="mk-num">${o.bounced}/${n} bounced</span></div>`;
+  }).join("");
+  const outcomeCard = `<div class="mk-card"><h4>Did it arrive?</h4><div class="sub">Sent emails by how the address was found</div>
+    <div class="mk-legend"><span style="--sw:var(--go)">delivered</span><span style="--sw:var(--info)">replied</span><span style="--sw:var(--stop)">bounced</span></div>
+    ${outcomeRows || `<div class="sub">Nothing sent yet.</div>`}
+    <div class="pv-note">Only verified or site-printed addresses get a draft now. Guessed ones bounced; bounces count against your Gmail.</div>
+    ${pvTable(["found by", "delivered", "replied", "bounced"], groups.map(([g, o]) => [g, o.delivered, o.replied, o.bounced]))}</div>`;
+
+  const srcEntries = Object.entries(d.by_source).sort((a, b) => b[1] - a[1]).map(([k, n]) => [SRC_NAME[k] || k, n]);
+  const srcCard = `<div class="mk-card"><h4>Where companies come from</h4><div class="sub">A company found in two places counts in both</div>
+    ${pvBars(srcEntries, "var(--signal)", "companies")}${pvTable(["source", "companies"], srcEntries)}</div>`;
+
+  const kindOrder = ["founder", "cto", "eng_lead", "recruiter", "other", "elsewhere"];
+  const kindEntries = kindOrder.filter((k) => d.kinds[k]).map((k) => [KIND_NAME[k], d.kinds[k]]);
+  const kindCard = `<div class="mk-card"><h4>Contacts by role</h4><div class="sub">ScaleDown classifies each title; only founders, CTOs, eng leads and recruiters are emailed</div>
+    ${pvBars(kindEntries, "var(--signal)", "people")}
+    <div class="pv-note">${nf(d.with_email)} people have a confirmed email; ${nf(d.contactable)} of them also have a known role at the company.</div>
+    ${pvTable(["role", "people"], kindEntries)}</div>`;
+
+  const stageName = { find: "find", enrich: "enrich", contacts: "contacts", draft: "draft", other: "other" };
+  const callsCard = `<div class="mk-card"><h4>ScaleDown at work</h4><div class="sub">${nf(d.sd_calls)} calls so far, about $${d.sd_usd.toFixed(3)}. No writing model anywhere.</div>
+    ${Object.keys(stageName).filter((st) => steps(st).length).map((st) => `<div class="pv-stage">${stageName[st]}</div>`
+      + pvBars(steps(st).map(([k, c]) => [`${MODEL[k] || "sd"} · ${k}`, c.calls, `${k}: ${nf(c.calls)} calls, ${nf(c.tokens)} tokens`]), "var(--info)", "calls",
+        Math.max(1, ...Object.values(d.calls).map((c) => c.calls)))).join("")}
+    ${pvTable(["step", "model", "calls", "tokens"], Object.entries(d.calls).map(([k, c]) => [k, MODEL[k] || "", c.calls, c.tokens]))}</div>`;
+
+  v.insertAdjacentHTML("beforeend", flow + `<div class="pv-grid">${outcomeCard}${srcCard}${kindCard}${callsCard}</div>`);
+}
 async function renderStartups(v) {
+  const sw = `<div class="sv-switch"><button data-sv="pipeline" class="${startupView === "pipeline" ? "on" : ""}">How it works</button>
+    <button data-sv="companies" class="${startupView === "companies" ? "on" : ""}">Companies</button></div>`;
+  if (startupView === "pipeline") {
+    v.innerHTML = sw;
+    return renderPipeline(v);
+  }
   const rows = (await api("/api/startups")).filter((s) => !query || (s.name + " " + (s.building || "")).toLowerCase().includes(query.toLowerCase()));
   const counts = rows.reduce((a, s) => ((a[s.status] = (a[s.status] || 0) + 1), a), {});
-  v.innerHTML = `<div class="hint" style="margin-top:14px">Recently funded companies, read by ScaleDown. <code>resumectl startups run</code> finds,
+  v.innerHTML = sw + `<div class="hint" style="margin-top:14px">Recently funded companies, read by ScaleDown. <code>resumectl startups run</code> finds,
     enriches and drafts. Drafts go to your Gmail; nothing is sent until you press send. ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(" · ")}</div>`
     + `<div class="toolbar"><input id="q" placeholder="filter company or what they build" value="${esc(query)}"></div>`
     + (rows.length ? rows.slice(0, 200).map(startupCard).join("") : `<div class="empty">No startups yet. Run <code>resumectl startups find</code>.</div>`);
@@ -732,6 +857,8 @@ document.addEventListener("click", async (e) => {
     catch (err) { toast("failed: " + err.message); }
     return;
   }
+  const svb = e.target.closest("[data-sv]");
+  if (svb) { startupView = svb.dataset.sv; localStorage.setItem("startupView", startupView); return renderView(); }
   const sc = e.target.closest("[data-sid]");
   if (sc) {
     try { await post(`/api/startups/${sc.dataset.sid}/status`, { status: sc.dataset.sst }); toast(`marked ${sc.dataset.sst}`); refresh(); }

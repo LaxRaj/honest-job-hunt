@@ -199,6 +199,74 @@ def startups_list(store: JobStore, limit: int = 300) -> list[dict]:
     return out
 
 
+SD_STAGE = {   # usage-log purpose -> pipeline stage
+    "startups: triage": "find", "startups: round": "find", "startups: facts": "find", "startups: people in news": "find",
+    "startups: issuer": "find", "startups: site lines": "enrich", "startups: tech": "enrich", "startups: team": "enrich",
+    "startups: roles": "enrich", "startups: building": "enrich", "startups: judge": "enrich", "startups: titles": "contacts",
+    "startups: works here?": "contacts", "startups: pick brag": "draft",
+}
+
+
+def pipeline_stats(store: JobStore, settings: Settings) -> dict[str, Any]:
+    """Live numbers for the Startups pipeline view: every stage, what ScaleDown did there, and what happened to the emails."""
+    from ..startups import db as sdb
+    from ..startups.email import CONTACT_KINDS, confirmed
+
+    q = store.db.execute
+    items = {r[0]: r[1] for r in q("SELECT source, COUNT(*) FROM seen_items GROUP BY source")}
+    status = {r[0]: r[1] for r in q("SELECT status, COUNT(*) FROM startups GROUP BY status")}
+    by_source: dict[str, int] = {}
+    for (src,) in q("SELECT sources FROM startups"):
+        for k in {x.get("kind") for x in json.loads(src or "[]")}:
+            if k:
+                by_source[k] = by_source.get(k, 0) + 1
+    kinds: dict[str, int] = {}
+    with_email = contactable = 0
+    people = [dict(r) for r in q("SELECT kind, emails FROM startup_people")]
+    for p in people:
+        kinds[p["kind"] or "other"] = kinds.get(p["kind"] or "other", 0) + 1
+        ems = json.loads(p["emails"] or "[]")
+        ok = any(confirmed(e) for e in ems)
+        with_email += int(ok)
+        contactable += int(ok and p["kind"] in CONTACT_KINDS)
+    outcome: dict[str, dict[str, int]] = {}     # how the address was found -> sent outcome
+    out_status: dict[str, int] = {}
+    for o in sdb.outreach_rows(store):
+        out_status[o["status"]] = out_status.get(o["status"], 0) + 1
+        if o["status"] not in ("sent", "bounced", "replied"):
+            continue
+        r = q("SELECT emails FROM startup_people WHERE id=?", (o["person_id"],)).fetchone()
+        e = next((e for e in json.loads(r[0] or "[]") if e["address"].lower() == (o["to_email"] or "").lower()), {})
+        how = e.get("how") or ""
+        group = ("verified (Icypeas)" if how.startswith("icypeas") else "found on their site" if how.startswith("found on site")
+                 else "company pattern" if how.startswith("company pattern") else "guessed")
+        res = "bounced" if o["status"] == "bounced" else "replied" if o["status"] == "replied" else "delivered"
+        outcome.setdefault(group, {"delivered": 0, "bounced": 0, "replied": 0})[res] += 1
+    calls: dict[str, dict[str, Any]] = {}
+    try:
+        from ..jobs.costs import load_usage
+
+        for e in load_usage(settings.data_dir / "usage.jsonl"):
+            pur = e.get("purpose") or ""
+            if pur.startswith("startups") and (e.get("model") or "").startswith("scaledown"):
+                c = calls.setdefault(pur.split(":", 1)[-1].strip(), {"calls": 0, "tokens": 0, "stage": SD_STAGE.get(pur, "other")})
+                c["calls"] += e.get("requests", 1)
+                c["tokens"] += e.get("input", 0)
+    except Exception:
+        pass
+    sent = sum(out_status.get(k, 0) for k in ("sent", "bounced", "replied"))
+    total = sum(status.values())
+    return {
+        "items": items, "items_total": sum(items.values()), "companies": total, "status": status,
+        "enriched": total - status.get("new", 0) - status.get("skipped", 0) - status.get("do_not_contact", 0),
+        "by_source": by_source, "people": len(people), "kinds": kinds, "with_email": with_email, "contactable": contactable,
+        "drafts": sum(out_status.values()), "out_status": out_status, "sent": sent,
+        "bounced": out_status.get("bounced", 0), "replied": out_status.get("replied", 0), "outcome": outcome,
+        "calls": calls, "sd_calls": sum(c["calls"] for c in calls.values()),
+        "sd_usd": round(sum(c["tokens"] for c in calls.values()) * 0.05 / 1e6, 4),
+    }
+
+
 def outreach_list(store: JobStore) -> list[dict]:
     out = []
     for r in store.outreach_rows():
@@ -289,6 +357,8 @@ class _Handler(BaseHTTPRequestHandler):
                     return self._json(companies_list(st))
                 if path == "/api/outreach":
                     return self._json(outreach_list(st))
+                if path == "/api/startups/pipeline":
+                    return self._json(pipeline_stats(st, self.settings))
                 if path == "/api/startups":
                     return self._json(startups_list(st, int(qs.get("limit", "300"))))
                 if path == "/api/outreach/today":
