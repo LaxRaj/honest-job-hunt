@@ -357,6 +357,10 @@ class _Handler(BaseHTTPRequestHandler):
                     return self._json(companies_list(st))
                 if path == "/api/outreach":
                     return self._json(outreach_list(st))
+                if path == "/api/costs":
+                    from ..jobs.costs import dashboard_costs
+
+                    return self._json(dashboard_costs(self.settings.data_dir, st))
                 if path == "/api/startups/pipeline":
                     return self._json(pipeline_stats(st, self.settings))
                 if path == "/api/startups":

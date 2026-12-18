@@ -296,3 +296,18 @@ def test_pipeline_stats_counts_outcomes_by_email_source(tmp_path):
     assert d["outcome"] == {"guessed": {"delivered": 0, "bounced": 1, "replied": 0},
                             "verified (Icypeas)": {"delivered": 1, "bounced": 0, "replied": 0}}
     assert d["by_source"] == {"yc": 1, "news": 1}
+
+
+def test_dashboard_costs_split_by_provider_and_process(tmp_path):
+    from resumectl.jobs.costs import dashboard_costs
+
+    rows = [{"ts": "2026-12-17T01:00:00+00:00", "model": "scaledown:extract", "purpose": "startups: facts", "input": 1_000_000},
+            {"ts": "2026-12-16T01:00:00+00:00", "model": "anthropic:claude-haiku-5-5", "purpose": "FitScore", "input": 1000, "output": 100},
+            {"ts": "2026-12-17T02:00:00+00:00", "model": "composio:LIMADATA_VERIFY_EMAIL", "purpose": "composio", "usd": 0.006}]
+    (tmp_path / "usage.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    with JobStore(tmp_path / "j.db") as st:
+        d = dashboard_costs(tmp_path, st)
+    assert d["providers"]["ScaleDown"]["usd"] == 0.05 and d["providers"]["Composio"]["usd"] == 0.006
+    procs = {p["name"]: p for p in d["processes"]}
+    assert set(procs) == {"Startup outreach", "Job applications"} and procs["Startup outreach"]["usd"] == 0.056
+    assert d["since"] == "2026-12-16" and d["units"]["drafts"] == 0

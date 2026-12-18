@@ -15,7 +15,7 @@ PURPOSE_LABELS = {
     "FitScore": "fit scoring", "AnswerPlan": "form answers", "FactMatchPlan": "reworded questions", "StandoutRubric": "role analysis",
     "DraftResume": "resume writing", "RewriteResult": "bullet rewrites", "ShortenResult": "page fit", "OutreachDraft": "outreach drafts",
     "JobRequirements": "market: reading jobs", "MarketSynthesis": "market: themes", "GapTriage": "market: gaps",
-    "ProjectPlan": "market: projects",
+    "ProjectPlan": "market: projects", "CoverageCheck": "build: coverage check", "InterviewTurn": "build: gap interview",
 }
 
 
@@ -116,3 +116,81 @@ def summary_for(data_dir: Path, store: Any, days: int = 7) -> CostSummary:
     start = max(start, since).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     keys = [r["key"] for r in store.db.execute("SELECT key FROM jobs WHERE status='submitted' AND applied_at >= ?", (start,))]
     return summarize(entries, keys)
+
+
+def provider_of(e: dict[str, Any]) -> str:
+    m = e.get("model") or ""
+    return "ScaleDown" if m.startswith("scaledown") else "Composio" if m.startswith("composio") else "Claude"
+
+
+def process_of(e: dict[str, Any]) -> str:
+    """Which part of the product a call belongs to."""
+    pur, m = (e.get("purpose") or ""), (e.get("model") or "")
+    if pur.startswith("startups") or m.startswith("composio"):
+        return "Startup outreach"
+    lab = _label(e)
+    if "market" in lab or pur.startswith(("req", "market")):
+        return "Market research"
+    if "resume import" in lab or pur.startswith("ingest") or pur in ("CoverageCheck", "InterviewTurn") or "build:" in lab:
+        return "Resume import & Build"
+    return "Job applications"
+
+
+def dashboard_costs(data_dir: Path, store: Any) -> dict[str, Any]:
+    """Everything the Costs tab shows: totals, per day by provider, per process, per step, and unit costs."""
+    entries = load_usage(data_dir / "usage.jsonl")
+    now = datetime.now(timezone.utc)
+    today = now.date().isoformat()
+    week = (now - timedelta(days=7)).isoformat()
+    days: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    procs: dict[str, dict[str, Any]] = defaultdict(lambda: {"usd": 0.0, "calls": 0, "by": defaultdict(float)})
+    steps: dict[tuple[str, str], dict[str, Any]] = defaultdict(lambda: {"usd": 0.0, "calls": 0, "tokens": 0})
+    prov_tot: dict[str, float] = defaultdict(float)
+    prov_calls: dict[str, int] = defaultdict(int)
+    tot = {"all": 0.0, "today": 0.0, "week": 0.0}
+    calls = 0
+    for e in entries:
+        c = cost_of(e) or 0.0
+        n = int(e.get("requests", 1) or 1)
+        calls += n
+        pv, pr = provider_of(e), process_of(e)
+        days[e["ts"][:10]][pv] += c
+        procs[pr]["usd"] += c
+        procs[pr]["calls"] += n
+        procs[pr]["by"][pv] += c
+        st = steps[(pr, _label(e))]
+        st["usd"] += c
+        st["calls"] += n
+        st["tokens"] += int(e.get("input", 0)) + int(e.get("output", 0))
+        prov_tot[pv] += c
+        prov_calls[pv] += n
+        tot["all"] += c
+        tot["today"] += c if e["ts"][:10] == today else 0
+        tot["week"] += c if e["ts"] >= week else 0
+    q = store.db.execute
+    applied = q("SELECT COUNT(*) FROM jobs WHERE status='submitted'").fetchone()[0]
+    try:
+        drafts = q("SELECT COUNT(*) FROM startup_outreach").fetchone()[0]
+        enriched = q("SELECT COUNT(*) FROM startups WHERE status NOT IN ('new')").fetchone()[0]
+        found = q("SELECT COUNT(*) FROM startups").fetchone()[0]
+    except Exception:
+        drafts = enriched = found = 0
+    so = procs["Startup outreach"]["usd"] if "Startup outreach" in procs else 0.0
+    ja = procs["Job applications"]["usd"] if "Job applications" in procs else 0.0
+
+    def per(x: float, n: int) -> Optional[float]:
+        return round(x / n, 5) if n else None
+
+    first = min((e["ts"] for e in entries), default=None)
+    return {
+        "since": first[:10] if first else None, "totals": {k: round(v, 4) for k, v in tot.items()}, "calls": calls,
+        "providers": {k: {"usd": round(v, 4), "calls": prov_calls[k]} for k, v in prov_tot.items()},
+        "days": [{"day": d, **{k: round(v, 5) for k, v in by.items()}} for d, by in sorted(days.items())],
+        "processes": sorted(({"name": k, "usd": round(v["usd"], 4), "calls": v["calls"], "by": {a: round(b, 4) for a, b in v["by"].items()}}
+                             for k, v in procs.items()), key=lambda x: -x["usd"]),
+        "steps": sorted(({"process": p, "step": s, "usd": round(v["usd"], 5), "calls": v["calls"], "tokens": v["tokens"]}
+                         for (p, s), v in steps.items()), key=lambda x: -x["usd"]),
+        "units": {"per_application": per(ja, applied), "applications": applied, "per_draft": per(so, drafts), "drafts": drafts,
+                  "per_company_found": per(so, found), "companies": found, "per_company_enriched": per(so, enriched), "enriched": enriched},
+        "scaledown_price_per_m": PRICES["scaledown"][0],
+    }

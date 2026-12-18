@@ -309,6 +309,27 @@
   .pv-table td:first-child, .pv-table th:first-child { text-align: left; }
   .pv-table th { color: var(--muted); font-weight: 400; }
   details.pv-tbl summary { font: 11px var(--mono); color: var(--muted); cursor: pointer; margin-top: 8px; }
+
+  /* costs tab */
+  .cx { --c-claude: var(--signal); --c-sd: var(--info); --c-comp: #9887ef; }
+  @media (prefers-color-scheme: light) { .cx { --c-comp: #6a4ce2; } }
+  .cx-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--panel); margin: 16px 0; }
+  @media (max-width: 800px) { .cx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cx-tile { padding: 14px 18px; border-right: 1px solid var(--line); }
+  .cx-tile:last-child { border-right: 0; }
+  .cx-tile small { display: block; font: 10.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .cx-tile .big { font-family: var(--display); font-size: 44px; line-height: 1; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .cx-tile .sub { font: 11.5px var(--mono); color: var(--muted); }
+  .cx-chart { display: flex; align-items: flex-end; gap: 6px; height: 190px; padding-top: 18px; border-bottom: 1px solid var(--line); }
+  .cx-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; min-width: 0; }
+  .cx-col i { display: block; width: 100%; }
+  .cx-col i + i { margin-top: 2px; }
+  .cx-col i:first-of-type { border-radius: 4px 4px 0 0; }
+  .cx-col .v { position: absolute; left: 50%; transform: translateX(-50%); font: 10px var(--mono); color: var(--ink); white-space: nowrap; }
+  .cx-axis { display: flex; gap: 6px; font: 10px var(--mono); color: var(--muted); margin-top: 4px; }
+  .cx-axis span { flex: 1; text-align: center; min-width: 0; overflow: hidden; }
+  .cx-row { display: grid; grid-template-columns: 170px minmax(0, 1fr) 70px; gap: 10px; align-items: center; padding: 5px 0; font-size: 12.5px; }
+  .cx-row .mk-track i:last-child { border-radius: 0 4px 4px 0; }
 </style>
 </head>
 <body>
@@ -348,6 +369,7 @@ const TABS = [
   { id: "outreach", label: "Outreach" },
   { id: "companies", label: "Companies" },
   { id: "market", label: "Market" },
+  { id: "costs", label: "Costs" },
   { id: "all", label: "Low fit / other", status: "low_fit,failed,skipped,candidate" },
 ];
 let tab = location.hash.slice(1) || "applied";
@@ -452,6 +474,7 @@ async function renderView() {
   if (t.id === "market") return renderMarket(v);
   if (t.id === "companies") return renderCompanies(v);
   if (t.id === "startups") return renderStartups(v);
+  if (t.id === "costs") return renderCosts(v);
   const params = new URLSearchParams({ status: t.status, limit: "400" });
   if (query) params.set("q", query);
   if (trackFilter) params.set("track", trackFilter);
@@ -726,6 +749,74 @@ async function renderPipeline(v) {
     ${pvTable(["step", "model", "calls", "tokens"], Object.entries(d.calls).map(([k, c]) => [k, MODEL[k] || "", c.calls, c.tokens]))}</div>`;
 
   v.insertAdjacentHTML("beforeend", flow + `<div class="pv-grid">${outcomeCard}${srcCard}${kindCard}${callsCard}</div>`);
+}
+
+function usd(x) {
+  if (x == null) return "–";
+  if (x === 0) return "$0";
+  if (x >= 0.0995) return "$" + x.toFixed(2);
+  if (x >= 0.01) return "$" + x.toFixed(3);
+  return "$" + Number(x.toPrecision(2)).toString();
+}
+const PROV = [["Claude", "var(--c-claude)"], ["ScaleDown", "var(--c-sd)"], ["Composio", "var(--c-comp)"]];
+async function renderCosts(v) {
+  const d = await api("/api/costs");
+  const fill = [];
+  if (d.since) {
+    const byDay = Object.fromEntries(d.days.map((x) => [x.day, x]));
+    for (let t = new Date(d.since + "T00:00:00Z"); t <= new Date(); t.setUTCDate(t.getUTCDate() + 1)) {
+      const k = t.toISOString().slice(0, 10);
+      fill.push(byDay[k] || { day: k });
+    }
+  }
+  const dayTot = (x) => PROV.reduce((a, [p]) => a + (x[p] || 0), 0);
+  const max = Math.max(1e-9, ...fill.map(dayTot));
+  const lastClaude = [...d.days].reverse().find((x) => x.Claude);
+  const sdOnlyDays = d.days.filter((x) => !x.Claude && lastClaude && x.day > lastClaude.day);
+  const sdAvg = sdOnlyDays.length ? sdOnlyDays.reduce((a, x) => a + dayTot(x), 0) / sdOnlyDays.length : null;
+  const tiles = `<div class="cx-tiles">
+    <div class="cx-tile"><small>All time</small><div class="big">${usd(d.totals.all)}</div><div class="sub">${nf(d.calls)} calls since ${esc(d.since || "–")}</div></div>
+    <div class="cx-tile"><small>Last 7 days</small><div class="big">${usd(d.totals.week)}</div><div class="sub">today ${usd(d.totals.today)}</div></div>
+    <div class="cx-tile"><small>Per day now</small><div class="big">${usd(sdAvg)}</div><div class="sub">${sdOnlyDays.length ? `average of ${sdOnlyDays.length} day(s) with no Claude calls` : "no ScaleDown-only days yet"}</div></div>
+    <div class="cx-tile"><small>By provider</small><div class="sub" style="margin-top:10px;line-height:1.9">${PROV.map(([p, c]) =>
+      `<span style="display:inline-block;width:8px;height:8px;background:${c};margin-right:6px"></span>${p} ${usd(d.providers[p]?.usd || 0)} · ${nf(d.providers[p]?.calls || 0)} calls`).join("<br>")}</div></div></div>`;
+  const cols = fill.map((x) => {
+    const tot = dayTot(x);
+    const segs = PROV.filter(([p]) => x[p]).map(([p, c]) => `<i style="height:${(x[p] / max) * 100}%;min-height:2px;background:${c}" data-tip="${x.day} · ${p}: ${usd(x[p])}"></i>`).join("");
+    return `<div class="cx-col" data-tip="${x.day}: ${usd(tot)}">${tot ? `<span class="v" style="bottom:calc(${(tot / max) * 100}% + 4px)">${usd(tot)}</span>` : ""}${segs}</div>`;
+  }).join("");
+  const step = Math.ceil(fill.length / 10);
+  const axis = fill.map((x, i) => `<span>${i % step === 0 || i === fill.length - 1 ? x.day.slice(5) : ""}</span>`).join("");
+  const legend = `<div class="mk-legend">${PROV.map(([p, c]) => `<span style="--sw:${c}">${p}</span>`).join("")}</div>`;
+  const dayCard = `<div class="mk-card"><h4>Spend per day</h4><div class="sub">Claude wrote resumes and read markets early on; everything since runs on ScaleDown</div>
+    ${legend}<div class="cx-chart">${cols}</div><div class="cx-axis">${axis}</div>
+    ${pvTable(["day", "Claude", "ScaleDown", "Composio", "total"], fill.filter(dayTot).map((x) => [x.day, usd(x.Claude || 0), usd(x.ScaleDown || 0), usd(x.Composio || 0), usd(dayTot(x))]))}</div>`;
+  const pmax = Math.max(1e-9, ...d.processes.map((x) => x.usd));
+  const procCard = `<div class="mk-card"><h4>By process</h4><div class="sub">All time, split by provider</div>${legend}
+    ${d.processes.map((x) => `<div class="cx-row"><span class="mk-name">${esc(x.name)}<br><span class="meta">${nf(x.calls)} calls</span></span>
+      <span class="mk-track" style="width:${Math.max(1.5, (x.usd / pmax) * 100)}%">${PROV.filter(([p]) => x.by[p]).map(([p, c]) =>
+        `<i style="flex:${x.by[p]};min-width:3px;background:${c}" data-tip="${esc(x.name)} · ${p}: ${usd(x.by[p])}"></i>`).join("")}</span>
+      <span class="mk-num">${usd(x.usd)}</span></div>`).join("")}
+    ${pvTable(["process", "calls", "Claude", "ScaleDown", "total"], d.processes.map((x) => [x.name, x.calls, usd(x.by.Claude || 0), usd(x.by.ScaleDown || 0), usd(x.usd)]))}</div>`;
+  const u = d.units;
+  const unitCard = `<div class="mk-card"><h4>What one thing costs</h4><div class="sub">Spend of that process divided by what it produced</div>
+    <table class="pv-table" style="font-size:12.5px">
+      <tr><td>one job application</td><td>${usd(u.per_application)}</td><td style="color:var(--muted)">${nf(u.applications)} submitted</td></tr>
+      <tr><td>one startup email drafted</td><td>${usd(u.per_draft)}</td><td style="color:var(--muted)">${nf(u.drafts)} drafts</td></tr>
+      <tr><td>one startup enriched</td><td>${usd(u.per_company_enriched)}</td><td style="color:var(--muted)">${nf(u.enriched)} companies</td></tr>
+      <tr><td>one startup found</td><td>${usd(u.per_company_found)}</td><td style="color:var(--muted)">${nf(u.companies)} companies</td></tr></table>
+    <div class="pv-note">ScaleDown is priced at its list rate, $${d.scaledown_price_per_m} per million input tokens (output is free); its free
+      tier may make the real bill $0. Icypeas and Gmail through Composio cost nothing; paid Composio tools are off. Costs before ${esc(d.since || "the meter")} weren't logged.</div></div>`;
+  const smax = Math.max(1e-9, ...d.steps.map((x) => x.usd));
+  const stepCard = `<div class="mk-card"><h4>By step</h4><div class="sub">Top 14 steps by spend, all time</div>
+    ${d.steps.slice(0, 14).map((x) => {
+      const c = x.step.startsWith("ScaleDown") ? "var(--c-sd)" : x.step.startsWith("Composio") ? "var(--c-comp)" : "var(--c-claude)";
+      return `<div class="cx-row" data-tip="${esc(x.process)} · ${esc(x.step)}: ${nf(x.calls)} calls, ${nf(x.tokens)} tokens, ${usd(x.usd)}">
+        <span class="mk-name">${esc(x.step.replace("ScaleDown · ", "SD · "))}</span>
+        <span class="mk-track"><i style="width:${Math.max(1, (x.usd / smax) * 100)}%;background:${c}"></i></span><span class="mk-num">${usd(x.usd)}</span></div>`;
+    }).join("")}
+    ${pvTable(["process", "step", "calls", "tokens", "usd"], d.steps.map((x) => [x.process, x.step, x.calls, x.tokens, usd(x.usd)]))}</div>`;
+  v.innerHTML = `<div class="cx">${tiles}<div class="pv-grid">${dayCard}${procCard}${unitCard}${stepCard}</div></div>`;
 }
 async function renderStartups(v) {
   const sw = `<div class="sv-switch"><button data-sv="pipeline" class="${startupView === "pipeline" ? "on" : ""}">How it works</button>
